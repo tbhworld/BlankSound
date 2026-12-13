@@ -1,18 +1,18 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="130" viewBox="0 0 1200 130" role="img">
-<title>BlankSound · Downloads 0, macOS 0, Windows 0, Linux 0, Stars 0, Forks 0</title>
+<title>BlankSound · Downloads 6, macOS 2, Windows 2, Linux 2, Stars 2, Forks 0</title>
 <rect width="1200" height="130" rx="22" fill="#f1f5fd"/>
 <rect width="200" height="130" rx="22" fill="#e1ebff"/>
 <path d="M400 28v74m200-74v74m200-74v74m200-74v74" stroke="#d4deef" stroke-width="2"/>
 <g font-family="Helvetica Neue,Arial,sans-serif" text-anchor="middle">
-<text x="100" y="60" font-size="44" font-weight="700" fill="#194edc">0</text>
+<text x="100" y="60" font-size="44" font-weight="700" fill="#194edc">6</text>
 <text x="100" y="99" font-size="24" font-weight="500" fill="#435574">Downloads</text>
-<text x="300" y="60" font-size="44" font-weight="700" fill="#152039">0</text>
+<text x="300" y="60" font-size="44" font-weight="700" fill="#152039">2</text>
 <text x="300" y="99" font-size="24" font-weight="500" fill="#435574">macOS</text>
-<text x="500" y="60" font-size="44" font-weight="700" fill="#152039">0</text>
+<text x="500" y="60" font-size="44" font-weight="700" fill="#152039">2</text>
 <text x="500" y="99" font-size="24" font-weight="500" fill="#435574">Windows</text>
-<text x="700" y="60" font-size="44" font-weight="700" fill="#152039">0</text>
+<text x="700" y="60" font-size="44" font-weight="700" fill="#152039">2</text>
 <text x="700" y="99" font-size="24" font-weight="500" fill="#435574">Linux</text>
-<text x="900" y="60" font-size="44" font-weight="700" fill="#152039">0</text>
+<text x="900" y="60" font-size="44" font-weight="700" fill="#152039">2</text>
 <text x="900" y="99" font-size="24" font-weight="500" fill="#435574">Stars</text>
 <text x="1100" y="60" font-size="44" font-weight="700" fill="#152039">0</text>
 <text x="1100" y="99" font-size="24" font-weight="500" fill="#435574">Forks</text>
