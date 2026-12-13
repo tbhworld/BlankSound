@@ -5,15 +5,29 @@
 
 ## Download BlankSound 0.1
 
+<p align="center">macOS 15+ on Apple silicon · Experimental builds for Windows and Linux</p>
+
+<p align="center">
+  <a href="https://github.com/tbhworld/BlankSound/releases/download/v0.1/BlankSound-0.1-macos-arm64.zip"><img width="32%" src="screenshots/download-macos.svg" alt="Download BlankSound · macOS · ARM64 · ZIP"/></a>
+  <a href="https://github.com/tbhworld/BlankSound/releases/download/v0.1/BlankSound-0.1-windows-x64.zip"><img width="32%" src="screenshots/download-windows.svg" alt="Download BlankSound · Windows · x64 · ZIP"/></a>
+  <a href="https://github.com/tbhworld/BlankSound/releases/download/v0.1/BlankSound-0.1-linux-x64.tar.gz"><img width="32%" src="screenshots/download-linux.svg" alt="Download BlankSound · Linux · x64 · tar.gz"/></a>
+</p>
+
+<a href="https://github.com/tbhworld/BlankSound/tree/stats"><img width="100%" src="https://raw.githubusercontent.com/tbhworld/BlankSound/stats/downloads.svg" alt="Application downloads by platform, stars and forks"/></a>
+
+<p align="center"><sub>App downloads across all stable releases · <a href="https://github.com/tbhworld/BlankSound/actions/workflows/readme-stats.yml">Refreshed every 3 hours</a> · <a href="https://github.com/tbhworld/BlankSound/releases/download/v0.1/SHA256SUMS.txt">SHA-256</a></sub></p>
+
+Switch between noise cancellation and ambient sound, adjust the headphone EQ, then compare **36 Studio presets** with your own mix. Try **Hi-Fi** for everyday listening, **Velvet** for softer vocals or **Crystal** for detail. Audio stays on your computer.
+
+![BlankSound Studio on macOS with the Hi-Fi preset in demo mode](screenshots/macos.png)
+
+## Installation
+
 | Platform | Download | First launch |
 |---|---|---|
 | **macOS 15+** · Apple silicon | [Download ZIP](https://github.com/tbhworld/BlankSound/releases/download/v0.1/BlankSound-0.1-macos-arm64.zip) | Move `BlankSound.app` to a writable Applications folder. Ad hoc signed, no Apple notarization. |
 | **Windows** · x64 | [Download ZIP](https://github.com/tbhworld/BlankSound/releases/download/v0.1/BlankSound-0.1-windows-x64.zip) | Extract the whole folder and open `BlankSound.exe`. Experimental, unsigned build. |
 | **Linux** · x64, glibc | [Download tar.gz](https://github.com/tbhworld/BlankSound/releases/download/v0.1/BlankSound-0.1-linux-x64.tar.gz) | Extract the archive and run `./blanksound` inside the folder. Experimental build. |
-
-Switch between noise cancellation and ambient sound, adjust the headphone EQ, then compare **36 Studio presets** with your own mix. Try **Hi-Fi** for everyday listening, **Velvet** for softer vocals or **Crystal** for detail. Audio stays on your computer.
-
-![BlankSound Studio on macOS with the Hi-Fi preset in demo mode](screenshots/macos.png)
 
 ## What works where
 

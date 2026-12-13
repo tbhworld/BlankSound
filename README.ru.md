@@ -5,17 +5,29 @@
 
 ## Скачать BlankSound 0.1
 
-| Система | Скачать | Первый запуск |
-|---|---|---|
-| **macOS 15+** · Apple Silicon | [Скачать ZIP](https://github.com/tbhworld/BlankSound/releases/download/v0.1/BlankSound-0.1-macos-arm64.zip) | Перенесите `BlankSound.app` в папку программ с правом записи. Сборка с локальной подписью, без нотариального заверения Apple. |
-| **Windows** · x64 | [Скачать ZIP](https://github.com/tbhworld/BlankSound/releases/download/v0.1/BlankSound-0.1-windows-x64.zip) | Распакуйте всю папку и откройте `BlankSound.exe`. Экспериментальная сборка без подписи. |
-| **Linux** · x64, glibc | [Скачать tar.gz](https://github.com/tbhworld/BlankSound/releases/download/v0.1/BlankSound-0.1-linux-x64.tar.gz) | Распакуйте архив и выполните `./blanksound` из папки приложения. Экспериментальная сборка. |
+<p align="center">macOS 15+ на Apple Silicon · Экспериментальные сборки для Windows и Linux</p>
+
+<p align="center">
+  <a href="https://github.com/tbhworld/BlankSound/releases/download/v0.1/BlankSound-0.1-macos-arm64.zip"><img width="32%" src="screenshots/download-macos.svg" alt="Скачать BlankSound · macOS · ARM64 · ZIP"/></a>
+  <a href="https://github.com/tbhworld/BlankSound/releases/download/v0.1/BlankSound-0.1-windows-x64.zip"><img width="32%" src="screenshots/download-windows.svg" alt="Скачать BlankSound · Windows · x64 · ZIP"/></a>
+  <a href="https://github.com/tbhworld/BlankSound/releases/download/v0.1/BlankSound-0.1-linux-x64.tar.gz"><img width="32%" src="screenshots/download-linux.svg" alt="Скачать BlankSound · Linux · x64 · tar.gz"/></a>
+</p>
+
+<a href="https://github.com/tbhworld/BlankSound/tree/stats"><img width="100%" src="https://raw.githubusercontent.com/tbhworld/BlankSound/stats/downloads-ru.svg" alt="Загрузки приложения по платформам, звёзды и форки"/></a>
+
+<p align="center"><sub>Скачивания архивов всех стабильных версий · <a href="https://github.com/tbhworld/BlankSound/actions/workflows/readme-stats.yml">Обновление каждые 3 часа</a> · <a href="https://github.com/tbhworld/BlankSound/releases/download/v0.1/SHA256SUMS.txt">SHA-256</a></sub></p>
 
 Переключайте шумоподавление и прозрачность, настраивайте эквалайзер наушников и сравнивайте **36 пресетов «Студии»** со своим вариантом звучания. Попробуйте **Hi-Fi** на каждый день, **Velvet** для мягкого вокала или **Crystal** для детализации.
 
 ![Тёмная тема «Студии» на Mac с пресетом Crystal в деморежиме](screenshots/graphite.png)
 
 ## Первый запуск
+
+| Система | Скачать | Первый запуск |
+|---|---|---|
+| **macOS 15+** · Apple Silicon | [Скачать ZIP](https://github.com/tbhworld/BlankSound/releases/download/v0.1/BlankSound-0.1-macos-arm64.zip) | Перенесите `BlankSound.app` в папку программ с правом записи. Сборка с локальной подписью, без нотариального заверения Apple. |
+| **Windows** · x64 | [Скачать ZIP](https://github.com/tbhworld/BlankSound/releases/download/v0.1/BlankSound-0.1-windows-x64.zip) | Распакуйте всю папку и откройте `BlankSound.exe`. Экспериментальная сборка без подписи. |
+| **Linux** · x64, glibc | [Скачать tar.gz](https://github.com/tbhworld/BlankSound/releases/download/v0.1/BlankSound-0.1-linux-x64.tar.gz) | Распакуйте архив и выполните `./blanksound` из папки приложения. Экспериментальная сборка. |
 
 **На Mac** выберите наушники в настройках звука, откройте «Студию», выберите Hi-Fi и включите обработку. Разрешите доступ к системному звуку для обработки и к Bluetooth для управления наушниками. После смены устройства вывода включите обработку заново.
 

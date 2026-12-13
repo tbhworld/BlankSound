@@ -8,7 +8,7 @@ The app asks before restarting. Keep the original application name and use a wri
 
 ## Publishing a stable version
 
-1. Set a higher numeric version such as `0.2` or `0.1.1` in `update/version.txt`, `CFBundleShortVersionString` in `macos/Info.plist` and `displayVersion` in `desktop/app/package.json`. Increment `CFBundleVersion` and use three components for the Node package version. Update the guides, download links and release notes.
+1. Set a higher numeric version such as `0.2` or `0.1.1` in `update/version.txt`, `CFBundleShortVersionString` in `macos/Info.plist` and `displayVersion` in `desktop/app/package.json`. Increment `CFBundleVersion` and use three components for the Node package version. Update the guides, both README download links and release notes. Check the sizes in `screenshots/download-*.svg` against the final archives. If package names change, update the [download counter](../.github/scripts/readme_stats.py) too.
 2. Run the tests and build all platforms from the same commit using the [build instructions](../README.md#build-from-source). The CI workflow produces test artifacts only. Review and test the actual release archives before signing.
 3. Put the three final archives in a single directory. The macOS ZIP must contain `BlankSound.app` at the root. Both desktop archives must contain `BlankSound/`. Keep the existing private key in protected offline storage outside the checkout. Only [the public key](public.key) belongs in source control. Replacing it breaks the trust chain for installed copies.
 4. Sign locally, test extraction and generate the checksums. Set `RELEASE_DIR` and `SIGNING_KEY` to absolute paths. On the release Mac, use the same filesystem for the archives and temporary directory.
