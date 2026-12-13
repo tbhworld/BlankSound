@@ -1,0 +1,36 @@
+name: Refresh README statistics
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 */3 * * *'
+
+concurrency: readme-stats
+permissions:
+  contents: write
+
+jobs:
+  update:
+    if: github.repository == 'tbhworld/BlankSound' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v6
+        with:
+          ref: stats
+          path: stats
+      - name: Count release archives and render both languages
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 .github/scripts/readme_stats.py "$GITHUB_REPOSITORY" stats
+      - name: Publish only changed counters on the stats branch
+        working-directory: stats
+        run: |
+          git add -- downloads.svg downloads-ru.svg
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Refresh BlankSound download and repository statistics"
+          git push origin HEAD:refs/heads/stats
