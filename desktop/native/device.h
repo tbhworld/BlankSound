@@ -1,0 +1,14 @@
+#define MA_NO_ENCODING
+#define MA_NO_ENGINE
+#define MA_NO_RESOURCE_MANAGER
+#define MA_NO_NODE_GRAPH
+#define MA_NO_GENERATION
+#define MA_NO_NULL
+#if defined(__linux__)
+#define MA_ENABLE_ONLY_SPECIFIC_BACKENDS
+#define MA_ENABLE_PULSEAUDIO
+#define MA_ENABLE_ALSA
+#elif defined(_WIN32)
+#define MA_ENABLE_ONLY_SPECIFIC_BACKENDS
+#define MA_ENABLE_WASAPI
+#endif

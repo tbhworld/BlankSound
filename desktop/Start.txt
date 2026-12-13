@@ -1,0 +1,54 @@
+BlankSound 0.1 · Windows / Linux
+Independent project. Sony does not maintain this application.
+
+EN
+Keep the BlankSound folder intact and writable for in-place updates.
+Use ↻ 0.1 in the top bar to check for releases or turn off background checks.
+BlankSound checks GitHub at startup and every 12 hours. It downloads verified
+updates and asks before restarting. Your audio stays on your computer.
+
+Extract the entire archive. Start BlankSound.exe on Windows or ./blanksound
+on Linux as a regular user. The app has an EN / RU switch in the top bar.
+Choose your headphones in Audio. Open a WAV, MP3 or FLAC file to play it.
+Select a Studio preset. Compare using Original or switch between banks A and B.
+Sony EQ compensation is off by default. Change it in Studio → Equalizer.
+Your choice persists across presets, A/B banks and restarts.
+Direct EQ keeps the 10 graphic bands independent of Sony EQ compensation.
+
+To control headphones, pair them with the OS, close other Sony controllers
+and use Headphones → Refresh → Connect. Linux requires Bluetooth, bluetoothctl
+and sdptool (BlueZ). Only controls reported by your device are shown.
+Use Apply to headphones to write EQ changes. The graphic EQ in Studio is local.
+
+To process other apps, route their playback separately in the system mixer.
+Windows requires a virtual cable. Send an app to CABLE Input and select
+CABLE Output as the source in BlankSound. Linux needs pactl and PulseAudio
+or pipewire-pulse. Create the virtual output in Audio and send an app there.
+Choose the physical headphones as the output in BlankSound. Start monitoring.
+Restore the source app's output before closing BlankSound.
+
+RU
+Для обновлений сохраните имя папки BlankSound и разместите её там, где есть
+права на запись. Нажмите ↻ 0.1 вверху для проверки или отключения обновлений.
+Приложение проверяет GitHub при запуске и каждые 12 часов. Оно загружает
+проверенные обновления и спрашивает перед перезапуском. Аудио остаётся на ПК.
+
+Распакуйте архив целиком. Запустите BlankSound.exe на Windows или ./blanksound
+на Linux от обычного пользователя. Переключатель EN / RU находится вверху.
+Выберите наушники в разделе «Аудио». Откройте WAV, MP3 или FLAC.
+Выберите пресет в Студии. Сравните с «Оригиналом» или переключите банки A и B.
+«Учитывать эквалайзер Sony» по умолчанию выключено. Переключатель находится
+в «Студии» → «Эквалайзер». Выбор сохраняется при смене пресетов и банков A/B,
+а также после перезапуска. «Прямой EQ» исключает 10 полос из компенсации.
+
+Выполните сопряжение в системе и закройте другие программы управления Sony.
+Откройте «Наушники» → «Обновить» → «Подключить». На Linux нужны Bluetooth,
+bluetoothctl и sdptool из BlueZ. Функции зависят от модели и прошивки.
+Для записи EQ нажмите «Применить в наушниках». EQ Студии работает на компьютере.
+
+Для звука других программ настройте их выход в системном микшере.
+На Windows нужен виртуальный кабель. Направьте программу на CABLE Input
+и выберите CABLE Output как источник в BlankSound. На Linux нужны pactl
+и PulseAudio или pipewire-pulse. Создайте выход в «Аудио» и направьте туда
+звук нужной программы. В BlankSound выберите физические наушники для вывода.
+Включите обработку. Перед выходом верните программе обычный аудиовыход.

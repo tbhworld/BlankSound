@@ -1,0 +1,15 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; base-uri 'none'; form-action 'none'">
+<title>BlankSound</title><link href="theme.css" rel="stylesheet"></head>
+<body><aside id="side"></aside><main><header id="head"></header><article id="view"></article></main>
+<div id="toast" role="status" hidden></div>
+<dialog id="dialog"><pre></pre><form method="dialog"><button class="primary">OK</button></form></dialog>
+<dialog id="updates" class="stack">
+<h2 id="update-title"></h2>
+<p id="update-copy" class="muted"></p>
+<label class="row"><input type="checkbox" data-check="auto" id="update-auto"><span id="update-label"></span></label>
+<p id="update-status" role="status"></p>
+<form method="dialog" class="spread"><button type="button" class="primary" data-action="check" id="update-check"></button><button>OK</button></form>
+</dialog>
+<script src="ui.js"></script></body></html>

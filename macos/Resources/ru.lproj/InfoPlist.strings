@@ -1,0 +1,3 @@
+"NSBluetoothAlwaysUsageDescription" = "BlankSound использует Bluetooth, чтобы читать и изменять настройки ваших Sony 1000X.";
+"NSBluetoothPeripheralUsageDescription" = "Подключение к Sony 1000X для управления звуком.";
+"NSAudioCaptureUsageDescription" = "«Студия» обрабатывает звук на Mac в реальном времени. BlankSound не записывает звук на диск и не отправляет его в сеть.";

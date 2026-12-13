@@ -1,0 +1,3 @@
+"NSBluetoothAlwaysUsageDescription" = "BlankSound uses Bluetooth to read and change your Sony 1000X settings.";
+"NSBluetoothPeripheralUsageDescription" = "Connect to Sony 1000X headphones to control sound settings.";
+"NSAudioCaptureUsageDescription" = "Studio processes Mac audio in real time. BlankSound does not save audio recordings or send them over the network.";

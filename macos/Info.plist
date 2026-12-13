@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleDevelopmentRegion</key>
+	<string>ru</string>
+	<key>CFBundleDisplayName</key>
+	<string>BlankSound</string>
+	<key>CFBundleExecutable</key>
+	<string>BlankSound</string>
+	<key>CFBundleIconFile</key>
+	<string>BlankSound.icns</string>
+	<key>CFBundleIdentifier</key>
+	<string>local.blankworld.BlankSound</string>
+	<key>CFBundleLocalizations</key>
+	<array>
+		<string>ru</string>
+		<string>en</string>
+	</array>
+	<key>CFBundleName</key>
+	<string>BlankSound</string>
+	<key>CFBundlePackageType</key>
+	<string>APPL</string>
+	<key>CFBundleShortVersionString</key>
+	<string>0.1</string>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleURLName</key>
+			<string>BlankSound</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>blanksound</string>
+			</array>
+		</dict>
+	</array>
+	<key>CFBundleVersion</key>
+	<string>12</string>
+	<key>LSMinimumSystemVersion</key>
+	<string>15.0</string>
+	<key>NSAudioCaptureUsageDescription</key>
+	<string>«Студия» обрабатывает звук на Mac в реальном времени. BlankSound не записывает звук на диск и не отправляет его в сеть.</string>
+	<key>NSBluetoothAlwaysUsageDescription</key>
+	<string>BlankSound использует Bluetooth, чтобы читать и изменять настройки ваших Sony 1000X.</string>
+	<key>NSBluetoothPeripheralUsageDescription</key>
+	<string>Подключение к Sony 1000X для управления звуком.</string>
+	<key>NSHighResolutionCapable</key>
+	<true/>
+	<key>NSPrincipalClass</key>
+	<string>NSApplication</string>
+</dict>
+</plist>

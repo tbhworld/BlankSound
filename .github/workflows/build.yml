@@ -1,0 +1,93 @@
+name: Build and test BlankSound
+on:
+  workflow_dispatch:
+  pull_request:
+  push:
+    tags: ['v*']
+permissions:
+  contents: read
+jobs:
+  desktop:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        target: [linux, windows]
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-go@v6
+        with:
+          go-version: '1.26.x'
+          cache: false
+      - name: Test release verification and rollback
+        run: cd update && go test ./... && go vet ./...
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+      - name: Check protocol, DSP and presets
+        run: |
+          node --check desktop/app/ui.js
+          node --test desktop/tests/*.test.cjs
+          bash desktop/tests/dsp.sh
+      - name: Compile and package
+        run: |
+          python -m pip install ziglang==0.14.1
+          python desktop/build.py --target ${{ matrix.target }}
+      - name: Test Linux binary
+        if: matrix.target == 'linux'
+        run: |
+          python desktop/tests/player.py desktop/.cache
+          tar xzf desktop/dist/*.tar.gz
+          ./BlankSound/resources/app/bin/audio --test
+          test -x BlankSound/blanksound
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ${{ matrix.target }}-x64
+          path: desktop/dist/BlankSound-*
+          if-no-files-found: error
+          compression-level: 0
+
+  windows-test:
+    needs: desktop
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: windows-x64
+      - name: Test Windows binary
+        shell: pwsh
+        run: |
+          Expand-Archive -Path *.zip -DestinationPath unpack
+          $audio = Get-ChildItem unpack -Recurse -Filter audio.exe | Select-Object -First 1
+          & $audio.FullName --test
+          if ($LASTEXITCODE -ne 0) { throw 'Audio engine smoke test failed' }
+
+  macos:
+    runs-on: macos-26
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-go@v6
+        with:
+          go-version: '1.26.x'
+          cache: false
+      - name: Test release verification and rollback
+        run: cd update && go test ./... && go vet ./...
+      - name: Test, build and verify native app
+        run: |
+          cd macos
+          export DEVELOPER_DIR="$(xcode-select -p)"
+          ./test.sh
+          ./build.sh Build Release
+          codesign --verify --deep --strict Build/BlankSound.app
+          ditto -c -k --norsrc --keepParent Build/BlankSound.app BlankSound-macos-arm64.zip
+      - uses: actions/upload-artifact@v7
+        with:
+          name: macos-arm64
+          path: macos/BlankSound-macos-arm64.zip
+          if-no-files-found: error

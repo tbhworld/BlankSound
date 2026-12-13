@@ -1,0 +1,10 @@
+"Режим наушников" = "Listening mode";
+"Шумоподавление" = "Noise cancelling";
+"Прозрачность" = "Ambient sound";
+"Выкл." = "Off";
+"Переключить режим Sony" = "Switch Sony mode";
+"Изменить шумоподавление или прозрачность в BlankSound." = "Change noise cancelling or ambient sound in BlankSound.";
+"Режим" = "Mode";
+"Выбрать ${mode} в BlankSound" = "Select ${mode} in BlankSound";
+"Подключите наушники Sony с поддержкой этого режима." = "Connect Sony headphones that support this mode.";
+"Наушники не подтвердили изменение." = "The headphones did not confirm the change.";
