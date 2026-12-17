@@ -38,6 +38,9 @@ async function handle(command,v){
   if(failed&&['play','stream','list','mix'].includes(command))throw Error('engine');
   switch(command){
     case 'check-update':return checkUpdate(v?.manual===true,v?.language);
+    case 'product':
+      if (typeof v!=='string'||!/^(MDR-1000X|WH-1000X(M[2-6]|X))$/.test(v)) throw Error('invalid');
+      return JSON.parse(await fs.promises.readFile(path.join(__dirname,'Models',v+'.json'),'utf8'));
     case 'init':
       write('list');return {version:require('./package.json').displayVersion,os:process.platform,locale:app.getLocale(),catalog:require('./catalog.json'),qa,mode,devices};
     case 'list':if(mode==='stopped')write('list');break;

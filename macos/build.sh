@@ -22,6 +22,7 @@ codesign --force --sign - "$helpers/BlankUpdate"
 cp Info.plist "$out/Contents/"
 if [[ "$mode" == "QA" ]]; then /usr/libexec/PlistBuddy -c 'Set :CFBundleIdentifier local.blankworld.BlankSound.PorcelainQA' "$out/Contents/Info.plist"; fi
 cp -R Resources/* "$out/Contents/Resources/"
+python3 ../artwork/build.py "$out/Contents/Resources/Models"
 cp ../update/GO-LICENSE.txt "$out/Contents/Resources/"
 if [[ "$mode" == "QA" ]]; then /usr/libexec/PlistBuddy -c 'Delete :CFBundleURLTypes' "$out/Contents/Info.plist"; fi
 ./Intents.sh "$tmp" "$out"

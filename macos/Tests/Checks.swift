@@ -104,6 +104,31 @@ struct Checks {
         check(devices?.first?.switchBytes == [0x3c,1]+addr)
         check(SourceDevice.parse(Array(deviceList.dropLast(2))) == nil)
         check(SourceDevice(id:"bad",name:"Error",status:1).switchBytes == nil)
+        do {
+            let prefs = UserDefaults(suiteName:"local.blankworld.BlankSound.Tests")!
+            let saved = prefs.dictionary(forKey:"product.finishes")
+            defer { prefs.set(saved, forKey:"product.finishes") }
+            prefs.removeObject(forKey:"product.finishes")
+            let session = Session()
+            session.start(test:true)
+            session.demo(.xm3)
+            check(session.finishID == "black")
+            session.finishID = "silver"
+            session.select(Headset.xm6.id)
+            check(session.finishID == "black")
+            session.setGain(1,3)
+            let eq = session.gains
+            session.finishID = "blue"
+            check(session.gains == eq && session.headset == .xm6)
+            session.select(Headset.xm3.id)
+            check(session.finishID == "silver")
+            let second = Session()
+            second.start(test:true)
+            second.demo(.xm6)
+            check(second.finishID == "blue")
+            second.select(Headset.xm3.id)
+            check(second.finishID == "silver")
+        }
         let demo = Session(); demo.start(test:true); demo.setGain(0,4)
         demo.demo(.xm6); demo.setGain(2,10)
         check(demo.gains.count == 10 && demo.gains[2] == 6)

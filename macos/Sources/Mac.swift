@@ -53,7 +53,7 @@ struct FloatingCard:View {
     var body:some View {
         VStack(spacing:8) {
             HStack(spacing:10) {
-                Product(model:m.headset,animate:true).frame(width:compact ? 82:108,height:compact ? 82:108)
+                Product(model:m.headset,finishID:m.finishID,animate:true).frame(width:compact ? 82:108,height:compact ? 82:108)
                 VStack(alignment:.leading,spacing:6) {
                     Text(label.isEmpty ? bsText(m.status.rawValue) : label).font(.system(size:12,weight:.medium)).foregroundStyle(Color.porcelainAccent)
                     Text(m.headset.rawValue).font(.system(size:18,weight:.semibold))

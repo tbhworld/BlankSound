@@ -11,6 +11,6 @@
         stroke="white" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
   <g font-family="Helvetica Neue,Arial,sans-serif">
     <text x="105" y="46" font-weight="700" font-size="35" fill="white">macOS</text>
-    <text x="106" y="80" font-size="23" font-weight="500" fill="#e1edff">ARM64 · ZIP · 5.3 MB</text>
+    <text x="106" y="80" font-size="23" font-weight="500" fill="#e1edff">ARM64 · ZIP · 7.1 MB</text>
   </g>
 </svg>

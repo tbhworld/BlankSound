@@ -21,11 +21,19 @@ aside{flex:0 0 29%;min-width:268px;max-width:355px;background:linear-gradient(15
 .brand{font-size:22px;letter-spacing:-.85px;font-weight:700;gap:9px}
 .logo{display:inline-flex;align-items:center;gap:2.5px;height:24px}
 .logo i{width:3px;background:var(--accent);border-radius:8px}
-.sony{letter-spacing:3.5px;font:bold 15px Georgia,serif;color:var(--muted);margin:18px 0 8px}
+#side{display:contents}
+#finishes{display:flex;align-items:center;gap:4px;margin:6px 0;min-height:30px}
+#finishes button{display:grid;place-items:center;background:transparent;border-radius:50%;width:28px;height:28px;padding:0;border:2px solid transparent}
+#finishes button[aria-pressed="true"]{border-color:var(--accent)}
+#finishes button:before{content:"";width:18px;height:18px;background:var(--swatch);border-radius:50%;box-shadow:inset 0 0 0 1px #50597040}
+#finishes button:hover:before{transform:scale(1.09)}
 .device{font-size:clamp(22px,2.4vw,27px);letter-spacing:-1px;font-weight:700;white-space:nowrap}
 .disk{position:relative;width:min(22vw,32vh);max-width:246px;aspect-ratio:1;border:1.5px solid #fff9;border-radius:50%;display:grid;place-items:center;flex-shrink:0}
 .disk:before{content:"";position:absolute;inset:9px;border-radius:50%;background:linear-gradient(125deg,#fff5,#fff0);border:1px solid #fff5}
-.disk img{width:101%;height:95%;object-fit:contain;filter:drop-shadow(0 13px 10px #10183035);transform:rotate(-13deg)}
+.dark .disk{border-color:#ffffff27}
+.dark .disk:before{background:linear-gradient(125deg,#ffffff52,#ffffff1a);border-color:#ffffff2e}
+#product{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;border-radius:50%;filter:drop-shadow(0 10px 8px #11192f26)}
+#product:active{cursor:grabbing}
 .badge{color:var(--muted);padding:2px 6px;border:1px solid var(--line);font-size:11px;border-radius:6px;white-space:nowrap}
 .status{margin:11px auto 16px;font-weight:550;font-size:13px;color:var(--muted);gap:7px;display:flex;align-items:center}
 .dot{width:7px;height:7px;border-radius:100%;background:var(--muted)}

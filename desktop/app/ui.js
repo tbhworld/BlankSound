@@ -58,11 +58,10 @@ const clock=v=>Math.floor(v/60)+':'+String(Math.floor(v%60)).padStart(2,'0');
 function side(){
   const connected=online(),playing=mode==='playing',stream=mode==='stream';
   const status=connected?t('Connected','Подключены'):sony.status==='connecting'?t('Connecting…','Подключение…'):t('Offline','Отключены');
+  const product=models[sony.model??model];
+  window.headphonePreview?.select(product,lang);
   $('#side').innerHTML=`
-    <div class="brand"><span class="logo">${[10,18,26,15,21,9].map(n=>'<i style="height:'+n+'px"></i>').join('')}</span>BlankSound</div>
-    <div class="flex"></div>
-    <div class="disk"><img alt="" src="XM5.png"></div>
-    <div class="sony">SONY</div><div class="device">${models[sony.model??model]}</div>
+    <div class="device">${product}</div>
     <div class="status"><i class="dot ${connected?'on':''}"></i>${status}
       ${connected&&sony.codec?'<span class="badge">'+esc(sony.codec)+'</span>':''}
       ${connected&&sony.battery!=null?(sony.charging?'ϟ ':'')+sony.battery+'%':''}</div>

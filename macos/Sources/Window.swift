@@ -82,30 +82,64 @@ struct NavItem: View {
     }
 }
 struct HeadphoneArt: View {
-    let model:Headset
-    @AppStorage("porcelain.rotate") var rotate = false
+    @Bindable var m:Session
+    @AppStorage("product.xm5Photo") private var photo = false
+    @Environment(\.colorScheme) private var scheme
     private static let image = Bundle.main.url(forResource:"XM5",withExtension:"png").flatMap{NSImage(contentsOf:$0)}
+
     var body:some View {
-        ZStack {
-            Circle().strokeBorder(Color.tile.opacity(0.85),lineWidth:1)
-            Circle().fill(LinearGradient(colors:[Color.tile.opacity(0.6),Color.tile.opacity(0.08)],startPoint:.topLeading,endPoint:.bottomTrailing))
-                .overlay(Circle().strokeBorder(Color.tile.opacity(0.5))).padding(9)
-            if let image = Self.image, model == .xm5 && !rotate {
-                Image(nsImage:image).resizable().interpolation(.high).scaledToFit().frame(width:258,height:226)
-                    .rotationEffect(.degrees(-13)).shadow(color:.black.opacity(0.22),radius:9,y:11)
-                    .accessibilityHidden(true)
-            } else {
-                Product(model:model,animate:true).frame(width:263,height:263)
-                    .help(bsText("Вращайте мышью. Двойной щелчок вернёт исходный ракурс."))
+        let model = m.headset
+        let mesh = HeadphoneMesh.load(model)
+        let selected = mesh?.finish(m.finishID)
+        let hasPhoto = model == .xm5 && selected?.id == "black" && Self.image != nil
+        VStack(spacing:4) {
+            ZStack {
+                Circle().strokeBorder(.white.opacity(scheme == .dark ? 0.14 : 0.85),lineWidth:1)
+                Circle().fill(LinearGradient(colors:[Color.white.opacity(scheme == .dark ? 0.32 : 0.6),
+                                                    Color.white.opacity(scheme == .dark ? 0.10 : 0.08)],
+                                             startPoint:.topLeading,endPoint:.bottomTrailing))
+                    .overlay(Circle().strokeBorder(.white.opacity(scheme == .dark ? 0.18 : 0.5))).padding(9)
+                Ellipse().fill(EllipticalGradient(colors:[.black.opacity(0.16),.clear],endRadiusFraction:0.5))
+                    .frame(width:154,height:24).offset(y:94)
+                    .allowsHitTesting(false)
+                if hasPhoto, photo, let image = Self.image {
+                    Image(nsImage:image).resizable().interpolation(.high).scaledToFit().frame(width:241,height:212)
+                        .rotationEffect(.degrees(-13)).shadow(color:.black.opacity(0.22),radius:9,y:11)
+                        .accessibilityHidden(true)
+                } else if mesh != nil {
+                    Product(model:model,finishID:m.finishID,animate:true).frame(width:236,height:236)
+                        .help(bsText("Вращайте мышью. Двойной щелчок вернёт исходный ракурс."))
+                } else {
+                    Image(systemName:"headphones").font(.system(size:72)).foregroundStyle(Color.muted)
+                }
+            }.frame(width:234,height:234)
+            .overlay(alignment:.bottomTrailing) {
+                if hasPhoto {
+                    Button { photo.toggle() } label: {
+                        Image(systemName:photo ? "cube":"photo").font(.system(size:14,weight:.medium))
+                            .frame(width:31,height:31).foregroundStyle(Color.muted).background(Circle().fill(Color.tile.opacity(0.74)))
+                    }.buttonStyle(.plain).help(photo ? bsText("Вращать 3D-модель"):bsText("Показать фото"))
+                        .accessibilityLabel(photo ? bsText("Вращать 3D-модель"):bsText("Показать фото")).padding(4)
+                }
             }
-        }.frame(width:250,height:250)
-        .overlay(alignment:.bottomTrailing) {
-            if model == .xm5 {
-                Button { rotate.toggle() } label: {
-                    Image(systemName:rotate ? "photo":"cube").font(.system(size:14,weight:.medium))
-                        .frame(width:31,height:31).foregroundStyle(Color.muted).background(Circle().fill(Color.tile.opacity(0.74)))
-                }.buttonStyle(.plain).help(rotate ? bsText("Показать фото"):bsText("Вращать 3D-модель"))
-                    .accessibilityLabel(rotate ? bsText("Показать фото"):bsText("Вращать 3D-модель")).padding(4)
+            if let mesh {
+                HStack(spacing:4) {
+                    ForEach(mesh.finishes) { finish in
+                        let active = selected?.id == finish.id
+                        Button {
+                            if model == .xm5 { photo = false }
+                            m.finishID = finish.id
+                        } label: {
+                            Circle().fill(Color(rgb:finish.colors["body"] ?? 0))
+                                .overlay(Circle().strokeBorder(Color.ink.opacity(0.17)))
+                                .frame(width:17,height:17)
+                                .frame(width:25,height:25)
+                                .overlay(Circle().strokeBorder(active ? Color.porcelainAccent : Color.clear,lineWidth:2))
+                                .frame(width:29,height:29).contentShape(Rectangle())
+                        }.buttonStyle(.plain).help(finish.name).accessibilityLabel(finish.name)
+                            .accessibilityAddTraits(active ? .isSelected:[])
+                    }
+                }.accessibilityElement(children:.contain).accessibilityLabel(bsText("Цвет наушников","Headphone color"))
             }
         }
     }
@@ -128,9 +162,26 @@ struct DevicePanel:View {
                 Spacer()
             }.padding(.leading,80).frame(height:54)
             Spacer()
-            HeadphoneArt(model:m.headset)
-            Text("SONY").font(.custom("Georgia-Bold",size:13)).tracking(2.4).foregroundStyle(Color.muted).padding(.top,24)
-            Text(m.headset.rawValue).font(.system(size:27,weight:.semibold)).tracking(-0.95).padding(.top,7)
+            HeadphoneArt(m:m)
+            let title = Text(m.headset.rawValue).font(.system(size:27,weight:.semibold)).tracking(-0.95)
+            if m.status == .demo {
+                Menu {
+                    ForEach(Headset.allCases) { h in
+                        Button { m.select(h.id) } label: {
+                            if h == m.headset { Label(h.rawValue,systemImage:"checkmark") }
+                            else { Text(h.rawValue) }
+                        }
+                    }
+                } label: {
+                    HStack(spacing:6) {
+                        title
+                        Image(systemName:"chevron.down").font(.system(size:13,weight:.semibold)).foregroundStyle(Color.muted)
+                    }.fixedSize()
+                }.menuStyle(.button).buttonStyle(.plain).menuIndicator(.hidden).foregroundStyle(Color.ink).fixedSize()
+                    .padding(.top,8).help(bsText("Демо моделей"))
+            } else {
+                title.padding(.top,8)
+            }
             HStack(spacing:12) {
                 HStack(spacing:7) {
                     if m.connecting { ProgressView().controlSize(.small) }

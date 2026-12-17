@@ -67,6 +67,7 @@ def build(args):
         (folder / 'resources/default_app.asar').unlink(missing_ok=True)
         app = folder / 'resources/app'
         shutil.copytree(HERE/'app', app, ignore=shutil.ignore_patterns('bin', '.DS_Store', '*.log'))
+        subprocess.run([sys.executable, HERE.parent/'artwork/build.py', app/'Models'], check=True)
         bins = app / 'bin'
         bins.mkdir()
         native = HERE / 'native'

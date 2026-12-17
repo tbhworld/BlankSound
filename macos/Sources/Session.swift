@@ -21,6 +21,14 @@ enum Status: String {
     var status = Status.waiting
     var state = XM5()
     var headset = Headset.xm5
+    private var finishes = [String:String]()
+    var finishID:String {
+        get { finishes[headset.rawValue] ?? "black" }
+        set {
+            finishes[headset.rawValue] = newValue
+            prefs.set(finishes, forKey:"product.finishes")
+        }
+    }
     let studio = Studio()
     var candidates = [Paired]()
     var selectedID = ""
@@ -196,6 +204,7 @@ enum Status: String {
     func start(test: Bool = false) {
         keepOffline = test; studio.disabledForTesting = test
         if test { prefs = UserDefaults(suiteName:"local.blankworld.BlankSound.Tests") ?? .standard }
+        finishes = prefs.dictionary(forKey:"product.finishes") as? [String:String] ?? [:]
         if let data = prefs.data(forKey:"presets"), let items = try? JSONDecoder().decode([Preset].self,from:data) {
             saved = items.filter { Curve(values:$0.values).valid }
         }

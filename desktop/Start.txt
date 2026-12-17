@@ -1,14 +1,17 @@
-BlankSound 0.1 · Windows / Linux
+BlankSound 0.2 · Windows / Linux
 Independent project. Sony does not maintain this application.
 
 EN
 Keep the BlankSound folder intact and writable for in-place updates.
-Use ↻ 0.1 in the top bar to check for releases or turn off background checks.
+Use ↻ 0.2 in the top bar to check for releases or turn off background checks.
 BlankSound checks GitHub at startup and every 12 hours. It downloads verified
 updates and asks before restarting. Your audio stays on your computer.
 
 Extract the entire archive. Start BlankSound.exe on Windows or ./blanksound
 on Linux as a regular user. The app has an EN / RU switch in the top bar.
+Drag the 3D preview to rotate it. Double-click to reset the view.
+Use the color swatches below it. The color is saved separately per model.
+When offline, choose Headphones → Studio profile to switch models and AutoEQ.
 Choose your headphones in Audio. Open a WAV, MP3 or FLAC file to play it.
 Select a Studio preset. Compare using Original or switch between banks A and B.
 Sony EQ compensation is off by default. Change it in Studio → Equalizer.
@@ -29,12 +32,15 @@ Restore the source app's output before closing BlankSound.
 
 RU
 Для обновлений сохраните имя папки BlankSound и разместите её там, где есть
-права на запись. Нажмите ↻ 0.1 вверху для проверки или отключения обновлений.
+права на запись. Нажмите ↻ 0.2 вверху для проверки или отключения обновлений.
 Приложение проверяет GitHub при запуске и каждые 12 часов. Оно загружает
 проверенные обновления и спрашивает перед перезапуском. Аудио остаётся на ПК.
 
 Распакуйте архив целиком. Запустите BlankSound.exe на Windows или ./blanksound
 на Linux от обычного пользователя. Переключатель EN / RU находится вверху.
+Вращайте 3D-модель мышью. Двойной щелчок вернёт исходный ракурс.
+Цвет под изображением сохраняется отдельно для каждой модели.
+Без подключения модель и AutoEQ меняются в «Наушники» → «Профиль Студии».
 Выберите наушники в разделе «Аудио». Откройте WAV, MP3 или FLAC.
 Выберите пресет в Студии. Сравните с «Оригиналом» или переключите банки A и B.
 «Учитывать эквалайзер Sony» по умолчанию выключено. Переключатель находится

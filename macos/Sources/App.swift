@@ -111,7 +111,7 @@ final class BlankSound: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMen
         show()
         #if QA
         model.start(test:true)
-        if CommandLine.arguments.contains("--demo") { model.demo() }
+        if CommandLine.arguments.contains("--demo") || CommandLine.arguments.count == 1 { model.demo() }
         if let arg=CommandLine.arguments.first(where:{$0.hasPrefix("--test-play=")}) {
             Task{
                 let player=model.studio.player
@@ -166,7 +166,12 @@ final class BlankSound: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMen
         if CommandLine.arguments.contains("--capture") {
             Task {
                 let six = CommandLine.arguments.contains("--xm6")
-                model.demo(six ? .xm6:.xm5)
+                let requested = CommandLine.arguments.first { $0.hasPrefix("--model=") }
+                    .flatMap { Headset(rawValue:String($0.dropFirst(8))) }
+                model.demo(requested ?? (six ? .xm6:.xm5))
+                if let finish = CommandLine.arguments.first(where: { $0.hasPrefix("--finish=") }) {
+                    model.finishID = String(finish.dropFirst(9))
+                }
                 let page = CommandLine.arguments.first(where: { $0.hasPrefix("--studio=") }).flatMap{Int($0.dropFirst(9))}
                 model.tab = CommandLine.arguments.contains("--settings") ? 4 : (page == nil ? 0 : 1)
                 if CommandLine.arguments.contains("--switch-language") {
@@ -216,7 +221,8 @@ final class BlankSound: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMen
                     } else {
                         host.cacheDisplay(in:host.bounds,to:rep)
                     }
-                    let url = Bundle.main.bundleURL.deletingLastPathComponent().appendingPathComponent(page.map{"studio-\($0).png"} ?? (six ? "xm6.png":"xm5.png"))
+                    let file = page.map { "studio-\($0)" } ?? requested?.rawValue ?? (six ? "xm6" : "xm5")
+                    let url = Bundle.main.bundleURL.deletingLastPathComponent().appendingPathComponent(file + ".png")
                     try? rep.representation(using:.png,properties:[:])?.write(to:url)
                 }
                 NSApp.terminate(nil)

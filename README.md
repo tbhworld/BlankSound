@@ -1,33 +1,33 @@
 ![BlankSound](screenshots/banner.svg)
 
 <p align="center"><b>Desktop controls and real-time audio processing for Sony 1000X headphones</b></p>
-<p align="center"><a href="README.ru.md">Русский</a> · <a href="https://github.com/tbhworld/BlankSound/releases/tag/v0.1">Release notes</a> · <a href="#build-from-source">Build from source</a> · <a href="https://github.com/tbhworld/BlankSound/issues">Report an issue</a></p>
+<p align="center"><a href="README.ru.md">Русский</a> · <a href="https://github.com/tbhworld/BlankSound/releases/tag/v0.2">Release notes</a> · <a href="#build-from-source">Build from source</a> · <a href="https://github.com/tbhworld/BlankSound/issues">Report an issue</a></p>
 
-## Download BlankSound 0.1
+## Download BlankSound 0.2
 
 <p align="center">macOS 15+ on Apple silicon · Experimental builds for Windows and Linux</p>
 
 <p align="center">
-  <a href="https://github.com/tbhworld/BlankSound/releases/download/v0.1/BlankSound-0.1-macos-arm64.zip"><img width="32%" src="screenshots/download-macos.svg" alt="Download BlankSound · macOS · ARM64 · ZIP"/></a>
-  <a href="https://github.com/tbhworld/BlankSound/releases/download/v0.1/BlankSound-0.1-windows-x64.zip"><img width="32%" src="screenshots/download-windows.svg" alt="Download BlankSound · Windows · x64 · ZIP"/></a>
-  <a href="https://github.com/tbhworld/BlankSound/releases/download/v0.1/BlankSound-0.1-linux-x64.tar.gz"><img width="32%" src="screenshots/download-linux.svg" alt="Download BlankSound · Linux · x64 · tar.gz"/></a>
+  <a href="https://github.com/tbhworld/BlankSound/releases/download/v0.2/BlankSound-0.2-macos-arm64.zip"><img width="32%" src="screenshots/download-macos.svg" alt="Download BlankSound · macOS · ARM64 · ZIP"/></a>
+  <a href="https://github.com/tbhworld/BlankSound/releases/download/v0.2/BlankSound-0.2-windows-x64.zip"><img width="32%" src="screenshots/download-windows.svg" alt="Download BlankSound · Windows · x64 · ZIP"/></a>
+  <a href="https://github.com/tbhworld/BlankSound/releases/download/v0.2/BlankSound-0.2-linux-x64.tar.gz"><img width="32%" src="screenshots/download-linux.svg" alt="Download BlankSound · Linux · x64 · tar.gz"/></a>
 </p>
 
 <a href="https://github.com/tbhworld/BlankSound/tree/stats"><img width="100%" src="https://raw.githubusercontent.com/tbhworld/BlankSound/stats/downloads.svg" alt="Application downloads by platform, stars and forks"/></a>
 
-<p align="center"><sub>App downloads across all stable releases · <a href="https://github.com/tbhworld/BlankSound/actions/workflows/readme-stats.yml">Refreshed every 3 hours</a> · <a href="https://github.com/tbhworld/BlankSound/releases/download/v0.1/SHA256SUMS.txt">SHA-256</a></sub></p>
+<p align="center"><sub>App downloads across all stable releases · <a href="https://github.com/tbhworld/BlankSound/actions/workflows/readme-stats.yml">Refreshed every 3 hours</a> · <a href="https://github.com/tbhworld/BlankSound/releases/download/v0.2/SHA256SUMS.txt">SHA-256</a></sub></p>
 
-Switch between noise cancellation and ambient sound, adjust the headphone EQ, then compare **36 Studio presets** with your own mix. Try **Hi-Fi** for everyday listening, **Velvet** for softer vocals or **Crystal** for detail. Audio stays on your computer.
+**New in 0.2** · Rotate seven 3D headphone models and pick a finish for each. Switch between noise cancellation and ambient sound, adjust headphone EQ and compare **36 Studio presets** with your own mix. Try **Hi-Fi** for everyday listening, **Velvet** for softer vocals or **Crystal** for detail. Audio stays on your computer.
 
-![BlankSound Studio on macOS with the Hi-Fi preset in demo mode](screenshots/macos.png)
+![WH-1000XM6 in midnight blue, Studio on macOS in demo mode](screenshots/macos.png)
 
 ## Installation
 
 | Platform | Download | First launch |
 |---|---|---|
-| **macOS 15+** · Apple silicon | [Download ZIP](https://github.com/tbhworld/BlankSound/releases/download/v0.1/BlankSound-0.1-macos-arm64.zip) | Move `BlankSound.app` to a writable Applications folder. Ad hoc signed, no Apple notarization. |
-| **Windows** · x64 | [Download ZIP](https://github.com/tbhworld/BlankSound/releases/download/v0.1/BlankSound-0.1-windows-x64.zip) | Extract the whole folder and open `BlankSound.exe`. Experimental, unsigned build. |
-| **Linux** · x64, glibc | [Download tar.gz](https://github.com/tbhworld/BlankSound/releases/download/v0.1/BlankSound-0.1-linux-x64.tar.gz) | Extract the archive and run `./blanksound` inside the folder. Experimental build. |
+| **macOS 15+** · Apple silicon | [Download ZIP](https://github.com/tbhworld/BlankSound/releases/download/v0.2/BlankSound-0.2-macos-arm64.zip) | Move `BlankSound.app` to a writable Applications folder. Ad hoc signed, no Apple notarization. |
+| **Windows** · x64 | [Download ZIP](https://github.com/tbhworld/BlankSound/releases/download/v0.2/BlankSound-0.2-windows-x64.zip) | Extract the whole folder and open `BlankSound.exe`. Experimental, unsigned build. |
+| **Linux** · x64, glibc | [Download tar.gz](https://github.com/tbhworld/BlankSound/releases/download/v0.2/BlankSound-0.2-linux-x64.tar.gz) | Extract the archive and run `./blanksound` inside the folder. Experimental build. |
 
 ## What works where
 
@@ -43,6 +43,10 @@ Switch between noise cancellation and ambient sound, adjust the headphone EQ, th
 | Validation | Earlier builds used physical XM5 headphones. This build passed automated DSP and UI checks | Cross-compiled. Playback and Bluetooth need testing on native systems |
 
 The app recognizes MDR-1000X, WH-1000XM2 through XM6 and WH-1000XX. Actual controls depend on firmware and the capabilities reported by a paired device. WH-1000XX has no measurement profile in this build. Earbuds are outside the current model list.
+
+## Headphone preview
+
+Drag the headphones to rotate them. Double-click to reset the angle. A swatch changes the local preview and is remembered separately for each model. Shapes and colors are approximations. On macOS, click the device name in demo mode to switch models. On Windows and Linux, use Headphones → Studio profile while disconnected with playback stopped. The profile also sets the AutoEQ model.
 
 ## First listen
 
@@ -70,15 +74,15 @@ Studio → Pro → EQ on Mac, or Studio → Equalizer on the desktop client, con
 
 ## Updates
 
-Install 0.1 manually if you used a development build. BlankSound checks GitHub Releases shortly after launch and every 12 hours by default. It verifies an Ed25519 signature, downloads a newer build for your platform and checks its SHA-256 digest. **You choose when to restart.** Keep the original application or folder name in a writable location.
+Version 0.1 can update directly to 0.2. If your build has no update controls, install 0.2 manually. BlankSound checks GitHub Releases shortly after launch and every 12 hours by default. It verifies an Ed25519 signature, downloads a newer build for your platform and checks its SHA-256 digest. **You choose when to restart.** Keep the original application or folder name in a writable location.
 
-Open **Settings** on macOS or **↻ 0.1** on Windows and Linux to check manually or disable automatic updates. [How releases are verified](update/README.md).
+Open **Settings** on macOS or **↻ 0.2** on Windows and Linux to check manually or disable automatic updates. [How releases are verified](update/README.md).
 
 ## Build from source
 
 All platforms require **Go 1.25 or newer** for the update helper. Run `(cd update && go test ./... && go vet ./...)` from the repository root to test it.
 
-On an Apple silicon Mac with full Xcode installed, run the following from the repository root.
+On an Apple silicon Mac with full Xcode and Python 3.9+ installed, run the following from the repository root.
 
 ```sh
 cd macos
