@@ -2,13 +2,22 @@ import Foundation
 
 enum Headset: String, CaseIterable, Identifiable {
     case xm6 = "WH-1000XM6", xx = "WH-1000XX", xm5 = "WH-1000XM5", xm4 = "WH-1000XM4", xm3 = "WH-1000XM3", xm2 = "WH-1000XM2", first = "MDR-1000X"
+    case pods1 = "AirPods 1", pods2 = "AirPods 2", pods3 = "AirPods 3", pods4 = "AirPods 4"
+    case pods4ANC = "AirPods 4 ANC", pods5 = "AirPods 5", pro1 = "AirPods Pro", pro2 = "AirPods Pro 2", pro3 = "AirPods Pro 3"
+    case max1 = "AirPods Max", max2 = "AirPods Max 2", pods = "AirPods", universal = "Universal"
     var id: String { rawValue }
+    static let sonyModels: [Self] = [.xm6,.xx,.xm5,.xm4,.xm3,.xm2,.first]
+    var isSony: Bool { Self.sonyModels.contains(self) }
+    var isPods: Bool { !isSony && self != .universal }
+    var isMax: Bool { self == .max1 || self == .max2 }
+    var title: String { self == .universal ? bsText("Другие наушники","Other headphones") : rawValue }
     var ten:Bool { self == .xm6 || self == .xx }
     var family: ProtocolFamily { self == .xm5 || ten ? .v2 : .v1 }
+    // Sony MDR recognition only. Other brands use the active audio endpoint.
     static func parse(_ name:String) -> Self? {
         let n = name.uppercased().replacingOccurrences(of:" ",with:"-")
         if n.contains("1000X-THE-COLLEXION") { return .xx }
-        return allCases.first { model in
+        return sonyModels.first { model in
             n.range(of:"(?<![A-Z0-9])" + model.rawValue + "(?![A-Z0-9])",options:.regularExpression) != nil
         }
     }

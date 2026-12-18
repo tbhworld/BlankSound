@@ -3,7 +3,7 @@ import SwiftUI
 
 @MainActor final class AppUpdates: ObservableObject {
     static let shared = AppUpdates()
-    static let version = Bundle.main.object(forInfoDictionaryKey:"CFBundleShortVersionString") as? String ?? "0.2"
+    static let version = Bundle.main.object(forInfoDictionaryKey:"CFBundleShortVersionString") as? String ?? "0.3"
     static let preference = "BlankSound.autoUpdate"
     @Published private(set) var busy = false
     private var periodic: Task<Void,Never>?

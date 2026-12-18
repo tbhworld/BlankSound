@@ -1,23 +1,23 @@
 ![BlankSound](screenshots/banner.svg)
 
-<p align="center"><b>Desktop controls and real-time audio processing for Sony 1000X headphones</b></p>
-<p align="center"><a href="README.ru.md">Русский</a> · <a href="https://github.com/tbhworld/BlankSound/releases/tag/v0.2">Release notes</a> · <a href="#build-from-source">Build from source</a> · <a href="https://github.com/tbhworld/BlankSound/issues">Report an issue</a></p>
+<p align="center"><b>Desktop audio processing for Sony 1000X, AirPods and other headphones</b></p>
+<p align="center"><a href="README.ru.md">Русский</a> · <a href="https://github.com/tbhworld/BlankSound/releases/tag/v0.3">Release notes</a> · <a href="#build-from-source">Build from source</a> · <a href="https://github.com/tbhworld/BlankSound/issues">Report an issue</a></p>
 
-## Download BlankSound 0.2
+## Download BlankSound 0.3
 
 <p align="center">macOS 15+ on Apple silicon · Experimental builds for Windows and Linux</p>
 
 <p align="center">
-  <a href="https://github.com/tbhworld/BlankSound/releases/download/v0.2/BlankSound-0.2-macos-arm64.zip"><img width="32%" src="screenshots/download-macos.svg" alt="Download BlankSound · macOS · ARM64 · ZIP"/></a>
-  <a href="https://github.com/tbhworld/BlankSound/releases/download/v0.2/BlankSound-0.2-windows-x64.zip"><img width="32%" src="screenshots/download-windows.svg" alt="Download BlankSound · Windows · x64 · ZIP"/></a>
-  <a href="https://github.com/tbhworld/BlankSound/releases/download/v0.2/BlankSound-0.2-linux-x64.tar.gz"><img width="32%" src="screenshots/download-linux.svg" alt="Download BlankSound · Linux · x64 · tar.gz"/></a>
+  <a href="https://github.com/tbhworld/BlankSound/releases/download/v0.3/BlankSound-0.3-macos-arm64.zip"><img width="32%" src="screenshots/download-macos.svg" alt="Download BlankSound · macOS · ARM64 · ZIP"/></a>
+  <a href="https://github.com/tbhworld/BlankSound/releases/download/v0.3/BlankSound-0.3-windows-x64.zip"><img width="32%" src="screenshots/download-windows.svg" alt="Download BlankSound · Windows · x64 · ZIP"/></a>
+  <a href="https://github.com/tbhworld/BlankSound/releases/download/v0.3/BlankSound-0.3-linux-x64.tar.gz"><img width="32%" src="screenshots/download-linux.svg" alt="Download BlankSound · Linux · x64 · tar.gz"/></a>
 </p>
 
 <a href="https://github.com/tbhworld/BlankSound/tree/stats"><img width="100%" src="https://raw.githubusercontent.com/tbhworld/BlankSound/stats/downloads.svg" alt="Application downloads by platform, stars and forks"/></a>
 
-<p align="center"><sub>App downloads across all stable releases · <a href="https://github.com/tbhworld/BlankSound/actions/workflows/readme-stats.yml">Refreshed every 3 hours</a> · <a href="https://github.com/tbhworld/BlankSound/releases/download/v0.2/SHA256SUMS.txt">SHA-256</a></sub></p>
+<p align="center"><sub>App downloads across all stable releases · <a href="https://github.com/tbhworld/BlankSound/actions/workflows/readme-stats.yml">Refreshed every 3 hours</a> · <a href="https://github.com/tbhworld/BlankSound/releases/download/v0.3/SHA256SUMS.txt">SHA-256</a></sub></p>
 
-**New in 0.2** · Rotate seven 3D headphone models and pick a finish for each. Switch between noise cancellation and ambient sound, adjust headphone EQ and compare **36 Studio presets** with your own mix. Try **Hi-Fi** for everyday listening, **Velvet** for softer vocals or **Crystal** for detail. Audio stays on your computer.
+**New in 0.3** · [AirPods controls](#airpods), eight AirPods AutoEQ profiles and Studio processing for other headphones. Switch between noise cancellation and ambient sound, adjust headphone EQ and compare **36 Studio presets** with your own mix. Try **Hi-Fi** for everyday listening, **Velvet** for softer vocals or **Crystal** for detail. Audio stays on your computer.
 
 ![WH-1000XM6 in midnight blue, Studio on macOS in demo mode](screenshots/macos.png)
 
@@ -25,9 +25,9 @@
 
 | Platform | Download | First launch |
 |---|---|---|
-| **macOS 15+** · Apple silicon | [Download ZIP](https://github.com/tbhworld/BlankSound/releases/download/v0.2/BlankSound-0.2-macos-arm64.zip) | Move `BlankSound.app` to a writable Applications folder. Ad hoc signed, no Apple notarization. |
-| **Windows** · x64 | [Download ZIP](https://github.com/tbhworld/BlankSound/releases/download/v0.2/BlankSound-0.2-windows-x64.zip) | Extract the whole folder and open `BlankSound.exe`. Experimental, unsigned build. |
-| **Linux** · x64, glibc | [Download tar.gz](https://github.com/tbhworld/BlankSound/releases/download/v0.2/BlankSound-0.2-linux-x64.tar.gz) | Extract the archive and run `./blanksound` inside the folder. Experimental build. |
+| **macOS 15+** · Apple silicon | [Download ZIP](https://github.com/tbhworld/BlankSound/releases/download/v0.3/BlankSound-0.3-macos-arm64.zip) | Move `BlankSound.app` to a writable Applications folder. Ad hoc signed, no Apple notarization. |
+| **Windows** · x64 | [Download ZIP](https://github.com/tbhworld/BlankSound/releases/download/v0.3/BlankSound-0.3-windows-x64.zip) | Extract the whole folder and open `BlankSound.exe`. Experimental, unsigned build. |
+| **Linux** · x64, glibc | [Download tar.gz](https://github.com/tbhworld/BlankSound/releases/download/v0.3/BlankSound-0.3-linux-x64.tar.gz) | Extract the archive and run `./blanksound` inside the folder. Experimental build. |
 
 ## What works where
 
@@ -38,11 +38,23 @@
 | Audio engine | C, Core Audio and Accelerate | Same C filters, portable FFT and miniaudio |
 | Studio | 36 presets, A/B, graphic and parametric EQ, per-ear tuning, reference matching, convolution | Same preset data and effects at 48 kHz |
 | Other apps | System audio tap and per-app mixer | Explicit virtual device routing |
+| AirPods controls | Listening modes and battery data via macOS | Experimental. BlueZ on Linux and a separate NTPods service on Windows |
 | Sony controls | Bluetooth, headphone EQ, ANC, ambient sound, model-dependent options | Experimental RFCOMM adapter, ANC, ambient sound, EQ and selected switches |
 | Extras | Sound ID, phrase assistant, menu bar, widget, shortcuts, profiles | Local file player and two saved banks. No Sound ID, assistant or per-app mixer |
 | Validation | Earlier builds used physical XM5 headphones. This build passed automated DSP and UI checks | Cross-compiled. Playback and Bluetooth need testing on native systems |
 
-The app recognizes MDR-1000X, WH-1000XM2 through XM6 and WH-1000XX. Actual controls depend on firmware and the capabilities reported by a paired device. WH-1000XX has no measurement profile in this build. Earbuds are outside the current model list.
+The app recognizes MDR-1000X, WH-1000XM2 through XM6 and WH-1000XX. Actual controls depend on firmware and the capabilities reported by a paired device. WH-1000XX has no measurement profile in this build.
+
+## AirPods
+
+**macOS** · Select AirPods in Mac Sound settings. Open Sound for battery levels, estimated listening time and modes available through macOS. For wired and USB headphones, open Devices and select Current Mac output in the headphones menu.
+
+**AirPods on Windows and Linux (experimental)** · Connect in Bluetooth settings, then choose your model in Headphones → Studio profile. BlankSound shows charge and listening modes when reported by the headphones. These controls have been tested with simulated devices. Studio EQ works independently.
+
+- **Linux** · Use **Find AirPods** → **Connect**. Requires BlueZ with `bluetoothctl` and an available Bluetooth Classic L2CAP channel. Close other AirPods controllers first.
+- **Windows** · Use **Connect via NTPods** with a running local [NTPods service](https://github.com/arctumn/ntpods/blob/main/windows/README.md) that provides the L2CAP receive pipe. BlankSound includes no drivers. Keep Windows security protections enabled.
+
+![AirPods 4 ANC controls in the desktop app with simulated device data](screenshots/airpods.png)
 
 ## Headphone preview
 
@@ -52,7 +64,7 @@ Drag the headphones to rotate them. Double-click to reset the angle. A swatch ch
 
 **macOS.** Quit any other running copy of BlankSound first. Select your headphones in Sound settings and open BlankSound. Allow Bluetooth for device control. In Studio, select Hi-Fi, turn on processing and allow system audio access if requested. Processing starts off and stops when the output changes. [Detailed macOS guide in Russian](macos/README.md).
 
-**Windows and Linux.** Extract the whole archive. Launch BlankSound.exe or run `./blanksound` as a regular user on a graphical Linux desktop with glibc. Use Audio to choose an output, then open a WAV, MP3 or FLAC file. This works independently of the Bluetooth control connection. For headphone settings, pair in system settings, close other Sony controllers, then choose Headphones → Refresh → Connect. Linux uses BlueZ tools including bluetoothctl and sdptool.
+**Windows and Linux.** Extract the whole archive. Launch BlankSound.exe or run `./blanksound` as a regular user on a graphical Linux desktop with glibc. Use Audio to choose an output, then open a WAV, MP3 or FLAC file. This works independently of the Bluetooth control connection. For Sony controls, pair in system settings, close other Sony controllers, then choose Headphones → Refresh → Connect. Linux uses BlueZ tools including bluetoothctl and sdptool.
 
 <details>
 <summary>Preview the Windows and Linux interface</summary>
@@ -74,9 +86,9 @@ Studio → Pro → EQ on Mac, or Studio → Equalizer on the desktop client, con
 
 ## Updates
 
-Version 0.1 can update directly to 0.2. If your build has no update controls, install 0.2 manually. BlankSound checks GitHub Releases shortly after launch and every 12 hours by default. It verifies an Ed25519 signature, downloads a newer build for your platform and checks its SHA-256 digest. **You choose when to restart.** Keep the original application or folder name in a writable location.
+Versions 0.1 and 0.2 can update directly to 0.3. If your build has no update controls, install 0.3 manually. BlankSound checks GitHub Releases shortly after launch and every 12 hours by default. It verifies an Ed25519 signature, downloads a newer build for your platform and checks its SHA-256 digest. **You choose when to restart.** Keep the original application or folder name in a writable location.
 
-Open **Settings** on macOS or **↻ 0.2** on Windows and Linux to check manually or disable automatic updates. [How releases are verified](update/README.md).
+Open **Settings** on macOS or **↻ 0.3** on Windows and Linux to check manually or disable automatic updates. [How releases are verified](update/README.md).
 
 ## Build from source
 
@@ -103,6 +115,7 @@ bash desktop/tests/dsp.sh
 python desktop/build.py --target windows
 python desktop/build.py --target linux
 python desktop/tests/player.py desktop/.cache
+python desktop/tests/pods.py
 ```
 
 Archives appear in desktop/dist. The [build workflow](.github/workflows/build.yml) uses separate runners to test the binaries. It creates workflow artifacts on manual runs, pull requests and version tags. It has no release or deployment step.
@@ -118,4 +131,4 @@ swiftc -parse-as-library desktop/catalog.swift macos/Sources/{Language,Hardware,
 
 The app processes audio in memory. It stores preferences locally. File analysis reads the selected local audio. Studio does not save a recording. Update requests go to GitHub and include the app version in the user agent. They contain no audio, Bluetooth addresses or listening history. The Bluetooth helpers use [Windows Bluetooth sockets](https://learn.microsoft.com/en-us/windows/win32/bluetooth/bluetooth-and-connect) and [BlueZ service discovery](https://manpages.debian.org/bookworm/bluez/sdptool.1.en.html). Packaging follows [Electron application distribution](https://www.electronjs.org/docs/latest/tutorial/application-distribution).
 
-BlankSound is independent of Sony. Headphone images, reference implementations and measurement data are credited in the [macOS notices](macos/Resources/Notices.txt) and [desktop notices](desktop/app/Notices.txt). Desktop archives include Electron and Chromium license files. The update helper includes the [Go license](update/GO-LICENSE.txt). Those notices apply to their respective components. No project-wide license for original BlankSound code has been selected.
+BlankSound is independent of Sony and Apple. Headphone images, reference implementations and measurement data are credited in the [macOS notices](macos/Resources/Notices.txt) and [desktop notices](desktop/app/Notices.txt). Desktop archives include Electron and Chromium license files. The update helper includes the [Go license](update/GO-LICENSE.txt). Those notices apply to their respective components. No project-wide license for original BlankSound code has been selected.

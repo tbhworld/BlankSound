@@ -83,3 +83,12 @@ hr{border:none;border-top:1px solid var(--line)}
 
 #updates{width:430px;padding:24px}
 #update-status{min-height:21px;color:var(--accent)}
+
+#finishes[hidden]{display:none}
+
+.pod-modes{grid-template-columns:repeat(auto-fit,minmax(126px,1fr))}
+.pod-modes .noise{min-height:88px;font-size:13px;padding:8px 4px;white-space:normal;overflow-wrap:anywhere}
+.pod-levels{display:flex;flex-wrap:wrap;gap:12px}
+.pod-levels span{padding:7px 12px;border-radius:10px;background:var(--soft);color:var(--muted)}
+.pod-levels b{color:var(--ink);margin-left:4px;font-variant-numeric:tabular-nums}
+.pod-modes .awaiting{outline:2px dashed var(--accent);outline-offset:-3px}

@@ -71,7 +71,7 @@ int main(void){
     double dynamic=compare(0,4,100,3350,1000,.2,-1,0);
     printf("bass %.2f / %.2f dB, loudness %.2f / %.2f dB, clarity %.2f dB, adaptive %.2f dB\n",quiet,hot,lowVol,highVol,presence,dynamic);
     assert(quiet>hot+2 && lowVol>highVol+2 && presence>3 && dynamic< -1.5);
-    for(int i=1;i<=6;i++){
+    for(int i=1;i<=14;i++){
         double x=compare(i,0,100,173,2448,.05,-1,0);
         printf("AutoEQ %d 173/2448 Hz %.2f dB\n",i,x);assert(fabs(x)>0.2);
     }

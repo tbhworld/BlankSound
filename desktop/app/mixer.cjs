@@ -3,9 +3,11 @@ const vector=(v,n,lo,hi)=>Array.isArray(v)&&v.length===n&&v.every(x=>num(x,lo,hi
 function commands({mix:m,model,ears,original,sync=false,direct=true},sony=[]){
   const {pro:p,controls:c,eq,signature:f}=m;
   if(!vector(eq,10,-12,12)||!vector(c,8,0,150)||!vector(f,13,-100,100)||!vector(ears,6,-6,6)||
-     !num(model,0,6)||!num(p.sub,0,100)||!num(p.hz,4500,10000)||!num(p.punch,-100,100)||!num(p.ess,0,100)||
+     !num(model,0,19)||!num(p.sub,0,100)||!num(p.hz,4500,10000)||!num(p.punch,-100,100)||!num(p.ess,0,100)||
      !Array.isArray(p.filters)||p.filters.length>20) throw Error('invalid');
-  const results=['model '+model,'direct '+(direct?1:0)];
+  // Models 7–14 have dedicated Apple filters. Unknown measurements use flat correction.
+  if(model>6){sync=false;sony=[];}
+  const results=['model '+(model<=14?model:0),'direct '+(direct?1:0)];
   eq.forEach((value,i)=>results.push('eq '+i+' '+value));
   [...c,original?1:0,-1,p.sub,p.punch,p.ess,p.hz,sync===true?1:0,...f,...ears].forEach((value,i)=>results.push('set '+i+' '+value));
   for(let i=0;i<20;i++){

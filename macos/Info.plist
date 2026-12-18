@@ -22,7 +22,7 @@
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>
-	<string>0.2</string>
+	<string>0.3</string>
 	<key>CFBundleURLTypes</key>
 	<array>
 		<dict>
@@ -35,15 +35,15 @@
 		</dict>
 	</array>
 	<key>CFBundleVersion</key>
-	<string>13</string>
+	<string>14</string>
 	<key>LSMinimumSystemVersion</key>
 	<string>15.0</string>
 	<key>NSAudioCaptureUsageDescription</key>
 	<string>«Студия» обрабатывает звук на Mac в реальном времени. BlankSound не записывает звук на диск и не отправляет его в сеть.</string>
 	<key>NSBluetoothAlwaysUsageDescription</key>
-	<string>BlankSound использует Bluetooth, чтобы читать и изменять настройки ваших Sony 1000X.</string>
+	<string>BlankSound использует Bluetooth, для определения наушников, отображения заряда и управления режимами.</string>
 	<key>NSBluetoothPeripheralUsageDescription</key>
-	<string>Подключение к Sony 1000X для управления звуком.</string>
+	<string>Подключение к наушникам для управления звуком.</string>
 	<key>NSHighResolutionCapable</key>
 	<true/>
 	<key>NSPrincipalClass</key>

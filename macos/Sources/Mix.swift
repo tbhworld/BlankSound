@@ -8,11 +8,26 @@ extension Headset {
         case .xm4:4
         case .xm5:5
         case .xm6:6
-        case .xx:0
+        case .pods1:7
+        case .pods2:8
+        case .pods3:9
+        case .pods4:10
+        case .pods4ANC:11
+        case .pro1:12
+        case .pro2:13
+        case .max1:14
+        case .xx, .universal, .pods, .pro3, .max2, .pods5:0
         }
     }
     var measurement:String? {
-        correctionID == 0 ? nil : (self == .xm6 ? "Kuulokenurkka" : "oratory1990")
+        switch correctionID {
+        case 0: nil
+        case 6: "Kuulokenurkka"
+        case 8,9,10,13: "RTINGS"
+        case 11: "RTINGS"
+        case 12: "crinacle"
+        default: "oratory1990"
+        }
     }
 }
 enum Effect:Int,CaseIterable {

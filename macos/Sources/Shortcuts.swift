@@ -9,7 +9,7 @@ enum ModeChoice:String,AppEnum {
     ]
 }
 struct ChangeModeIntent: AppIntent {
-    static var title:LocalizedStringResource = "Переключить режим Sony"
+    static var title:LocalizedStringResource = "Переключить режим наушников"
     static var description = IntentDescription("Изменить шумоподавление или прозрачность в BlankSound.")
     static var openAppWhenRun = true
     @Parameter(title:"Режим") var mode:ModeChoice
@@ -26,20 +26,20 @@ struct ChangeModeIntent: AppIntent {
             try await Task.sleep(for:.milliseconds(200))
         }
         guard m.status == .connected, m.supports(wanted) else { throw IntentFailure.unavailable }
-        if m.busy || m.state.noise?.mode != wanted {
+        if m.busy || m.currentMode != wanted {
             m.mode(wanted)
             for _ in 0..<60 {
                 if !m.busy { break }
                 try await Task.sleep(for:.milliseconds(150))
             }
-            guard !m.busy, m.error.isEmpty, m.state.noise?.mode == wanted else { throw IntentFailure.unconfirmed }
+            guard !m.busy, m.error.isEmpty, m.currentMode == wanted else { throw IntentFailure.unconfirmed }
         }
         return .result()
     }
     enum IntentFailure:LocalizedError {
         case unavailable, unconfirmed
         var errorDescription:String? {
-            self == .unavailable ? "Подключите наушники Sony с поддержкой этого режима." : "Наушники не подтвердили изменение."
+            self == .unavailable ? "Подключите наушники с поддержкой этого режима." : "Наушники не подтвердили изменение."
         }
     }
 }

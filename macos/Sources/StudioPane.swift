@@ -7,7 +7,7 @@ struct StudioPane:View {
     var showing:Int {studio.lab ? studio.labPage:(studio.proMode ? studio.proPage : studio.page)}
     var tabs:[(Int,String)] {
         if studio.lab{return [(10,bsText("Помощник")),(11,bsText("Микшер")),(12,bsText("Плеер")),(13,bsText("Файлы")),(14,bsText("Слух"))]}
-        return studio.proMode ? [(5,bsText("Фильтры")),(6,bsText("Динамика")),(2,"EQ"),(8,bsText("Сцена")),(9,bsText("Анализ"))] : [(0,bsText("Режимы")),(1,bsText("Эффекты")),(7,bsText("Тембр")),(3,"Sound ID"),(4,"Sony")]
+        return studio.proMode ? [(5,bsText("Фильтры")),(6,bsText("Динамика")),(2,"EQ"),(8,bsText("Сцена")),(9,bsText("Анализ"))] : [(0,bsText("Режимы")),(1,bsText("Эффекты")),(7,bsText("Тембр")),(3,"Sound ID")] + (headset.isSony ? [(4,"Sony")]:[])
     }
     var body:some View {
         VStack(spacing:14) {
@@ -70,7 +70,7 @@ struct StudioPane:View {
                         Signature().foregroundStyle(Color.porcelainAccent)
                         Text("Audio Engine 5").font(.system(size:19,weight:.semibold)).tracking(-0.5)
                     }
-                    Text((studio.preview != nil ? bsText("Прослушивание") : studio.test != nil ? "Sound ID" : (studio.routeKey == nil ? studio.title : (studio.reportedMode.map {bsText($0.rawValue)} ?? "Sony"))) + "   ·   " + (studio.active ? studio.output : headset.rawValue))
+                    Text((studio.preview != nil ? bsText("Прослушивание") : studio.test != nil ? "Sound ID" : (studio.routeKey == nil ? studio.title : (studio.reportedMode.map {bsText($0.rawValue)} ?? "Sony"))) + "   ·   " + (studio.active ? studio.output : m.title))
                         .font(.system(size:12)).foregroundStyle(Color.muted).lineLimit(1).truncationMode(.middle)
                 }
                 Spacer(minLength:4)
@@ -80,8 +80,8 @@ struct StudioPane:View {
                     .help(bsText("Сравнить с исходным сигналом при близкой громкости"))
                 if studio.pending {ProgressView().controlSize(.small)}
                 Toggle(bsText("Обработка звука Mac"),isOn:Binding(get:{studio.active},set:{ on in
-                    if on {studio.start(for:m.headset)} else {studio.stop()}
-                })).labelsHidden().toggleStyle(.switch).disabled(studio.pending || m.status == .demo)
+                    m.setProcessing(on)
+                })).labelsHidden().toggleStyle(.switch).disabled(studio.pending || m.loadingProfile || m.status == .demo)
                     .help(studio.active ? bsText("Выключить обработку"):bsText("Включить обработку звука на Mac"))
             }
             EngineMeter(studio:studio)
@@ -145,13 +145,13 @@ struct StudioPane:View {
                 Text(bsText("Эквалайзер")).font(.system(size:17,weight:.semibold))
                 Text(bsText("±12 дБ")).font(.system(size:12)).foregroundStyle(Color.muted)
                 Spacer()
-                Toggle(bsText("Прямой EQ"),isOn:Binding(get:{studio.directEQ},set:{studio.setDirectEQ($0)}))
+                if headset.isSony { Toggle(bsText("Прямой EQ"),isOn:Binding(get:{studio.directEQ},set:{studio.setDirectEQ($0)}))
                     .toggleStyle(.switch).controlSize(.small).fixedSize()
-                    .help(bsText("Полосы графического EQ не ослабляются компенсацией Sony."))
+                    .help(bsText("Полосы графического EQ не ослабляются компенсацией Sony.")) }
                 Button(bsText("Сбросить полосы")){studio.clearGraph()}.buttonStyle(KeyStyle(small:true))
             }
             Graph(labels:Studio.labels,values:studio.gains,range:12){studio.change($0,$1)}
-            Text(studio.directEQ ? bsText("Полосы графического EQ не ослабляются компенсацией Sony.") : bsText("Двойной щелчок по полосе возвращает её на 0 дБ.")).font(.system(size:12)).foregroundStyle(Color.muted)
+            Text(headset.isSony && studio.directEQ ? bsText("Полосы графического EQ не ослабляются компенсацией Sony.") : bsText("Двойной щелчок по полосе возвращает её на 0 дБ.")).font(.system(size:12)).foregroundStyle(Color.muted)
         }.padding(20).frame(height:320).panel()
     }
     var savePanel:some View {

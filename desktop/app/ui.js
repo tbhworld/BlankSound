@@ -1,10 +1,17 @@
 'use strict';
 const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const t=(en,ru)=>lang==='ru'?ru:en;
-const models=['WH-1000XX','MDR-1000X',...[2,3,4,5,6].map(i=>'WH-1000XM'+i)];
+const models=['WH-1000XX','MDR-1000X',...[2,3,4,5,6].map(i=>'WH-1000XM'+i),
+  'AirPods 1','AirPods 2','AirPods 3','AirPods 4','AirPods 4 ANC','AirPods Pro','AirPods Pro 2','AirPods Max',
+  'AirPods Pro 3','AirPods Max 2','AirPods 5','AirPods','Universal'];
+const hasCorrection=()=>model>=1&&model<=14;
+const labelFor=i=>i===19?t('Other headphones','Другие наушники'):models[i];
 const hints='Balance & detail|Deeper lows|Wide soundstage|Upfront voices|Speech & effects|Model correction|Natural tone|Rhythm & attack|Quiet listening|Dark bass|Bright detail|Silky mids|After hours|Analog warmth|Light correction|Gentle highs|Rich & warm|For work|Fast phonk|Deep techno|Sub bass|Hip-hop kicks|Synthwave|Fast attack|Electric guitars|Dance grooves|Background beats|Large venue|Live strings|Epic scale|Near the stage|Intimate jazz|String quartet|Movie dialogue|Gaming & space|Symphony hall'.split('|');
 const bands=['31','63','125','250','500','1k','2k','4k','8k','16k'];
 let version,checking=false,lang='en',os,catalog,tab=0,sub=0,group=0,bank=0,banks,ears,original=false,sync=false,direct=true,model=5;
+let pods={status:'offline'},podList=[],podBusy=false,podScanned=false;
+const podProfile=()=>model>=7&&model<=18;
+const podOnline=()=>pods.status==='online';
 let sony={status:'offline'},clients=[],draft,scanned=false,busy=false,channel=0;
 let devices=[],out=-1,input=-1,mode='stopped',file='',duration=0,meter,toastTimer,live=false;
 const presets=i=>({index:i,mix:structuredClone(catalog[i].mix),edited:false});
@@ -35,6 +42,37 @@ async function call(cmd,v){
   if(r.error){report(r.error);throw Error(r.error);}
   return r.data;
 }
+// The selected output may be renamed or identify only the product family.
+function outputModel(name){
+  const n=name.toLowerCase();
+  if(!n.includes('airpods'))return;
+  if(/airpods\s*4.*\banc\b/.test(n))return 11;
+  const match=[16,14,15,13,12,17,10,9,8,7].find(i=>n.includes(models[i].toLowerCase()));
+  return match??18;
+}
+function chooseModel(next){
+  if(model===next||active()||!Number.isInteger(next)||!models[next])return;
+  localStorage['banks.'+model]=JSON.stringify({banks,bank});
+  model=next; original=false; bank=0; banks=[presets(0),presets(1)];
+  try {
+    const saved=JSON.parse(localStorage['banks.'+model]);
+    if([0,1].includes(saved.bank)&&Array.isArray(saved.banks)&&saved.banks.length===2&&saved.banks.every(b=>
+        catalog[b.index]&&b.mix?.eq?.length===10&&b.mix?.controls?.length===8&&b.mix?.signature?.length===13&&Array.isArray(b.mix?.pro?.filters))){
+      banks=saved.banks; bank=saved.bank;
+      for(const b of banks)b.mix.signature[11]=b.mix.signature[12]=0;
+    }
+  }catch{}
+  group=Math.floor(current().index/9);
+}
+function followOutput(){
+  if(online()||active()||podOnline()||pods.status==='connecting')return;
+  const name=devices.find(d=>d.id===out&&d.type==='out')?.name;
+  if(!name)return;
+  const saved=localStorage['profile.'+name];
+  const namedSony=models.slice(0,7).findIndex(s=>name.toUpperCase().includes(s));
+  const next=saved!==undefined?+saved:outputModel(name)??(namedSony>=0?namedSony:19);
+  if(next!==undefined&&next!==model){chooseModel(next);apply();}
+}
 function apply(){
   localStorage.studio=JSON.stringify({banks,bank,model,ears,direct});
   call('mix',{mix:current().mix,model,ears,original,sync,direct}).catch(()=>{});
@@ -56,16 +94,17 @@ function range(path,title,value,min=0,max=100,unit='%',track=false){
 }
 const clock=v=>Math.floor(v/60)+':'+String(Math.floor(v%60)).padStart(2,'0');
 function side(){
-  const connected=online(),playing=mode==='playing',stream=mode==='stream';
+  const connected=online()||podOnline(),playing=mode==='playing',stream=mode==='stream';
   const status=connected?t('Connected','Подключены'):sony.status==='connecting'?t('Connecting…','Подключение…'):t('Offline','Отключены');
-  const product=models[sony.model??model];
+  const device=online()?sony.model:podOnline()?pods.model:model;
+  const product=models[device];
   window.headphonePreview?.select(product,lang);
   $('#side').innerHTML=`
-    <div class="device">${product}</div>
-    <div class="status"><i class="dot ${connected?'on':''}"></i>${status}
-      ${connected&&sony.codec?'<span class="badge">'+esc(sony.codec)+'</span>':''}
-      ${connected&&sony.battery!=null?(sony.charging?'ϟ ':'')+sony.battery+'%':''}</div>
-    ${btn('tab 1',connected?t('Controls','Управление'):t('Connect headphones','Подключить наушники'),'link')}
+    <div class="device">${labelFor(device)}</div>
+    <div class="status"><i class="dot ${connected?'on':''}"></i>${model>6&&!connected?t('Studio profile','Профиль Студии'):status}
+      ${online()&&sony.codec?'<span class="badge">'+esc(sony.codec)+'</span>':''}
+      ${online()&&sony.battery!=null?(sony.charging?'ϟ ':'')+sony.battery+'%':''}</div>
+    ${btn('tab 1',connected?t('Controls','Управление'):model>6?t('Choose model','Выбрать модель'):t('Connect headphones','Подключить наушники'),'link')}
     <div class="flex"></div>
     <div class="mini">
       <p>${stream?t('Live audio','Звук приложений'):esc(file||t('Local player','Локальный плеер'))}</p>
@@ -92,14 +131,14 @@ function presetsView(){
 function controls(start,end){
   return t(['AutoEQ','Bass','Stereo width','Clarity','Dynamic EQ','Crossfeed','Loudness','Limiter margin'],
     ['AutoEQ','Бас','Ширина стерео','Чёткость','Динамический EQ','Кроссфид','Тонкомпенсация','Запас лимитера'])
-    .map((name,i)=>range('controls.'+i,name,current().mix.controls[i],i===2?60:i===7?1:0,i===2?150:i===7?6:100,i===7?' dB':'%')).slice(start,end).join('');
+    .map((name,i)=>i===0&&!hasCorrection()?'<label class="knob">AutoEQ · '+t('No measurement','Нет измерений')+'</label>':range('controls.'+i,name,current().mix.controls[i],i===2?60:i===7?1:0,i===2?150:i===7?6:100,i===7?' dB':'%')).slice(start,end).join('');
 }
 function equalizer(){
   const m=current().mix;
   return `<section><div class="spread"><h2>${t('Graphic EQ','Графический EQ')} · dB</h2>${btn('flat',t('Reset EQ','Сбросить EQ'))}</div>
     ${curve('eq',bands,m.eq,12)}
-     ${box('direct',t('Direct EQ · keep graphic bands independent of Sony compensation','Прямой EQ · не ослаблять полосы компенсацией Sony'),direct)}
-    ${box('sync',t('Compensate for Sony EQ','Учитывать эквалайзер Sony'),sync)}</section>
+     ${model>6?'':box('direct',t('Direct EQ · keep graphic bands independent of Sony compensation','Прямой EQ · не ослаблять полосы компенсацией Sony'),direct)}
+    ${model>6?'':box('sync',t('Compensate for Sony EQ','Учитывать эквалайзер Sony'),sync)}</section>
     <section><div class="spread"><h2>${t('Parametric EQ','Параметрический EQ')} · ${m.pro.filters.length}/20</h2>
       ${btn('add',t('+ Add filter','+ Фильтр'),'link',m.pro.filters.length>=20)}</div>
       ${m.pro.filters.map((f,i)=>{
@@ -143,12 +182,61 @@ function studio(){
     ${btn('preset '+b.index,t('Restore preset','Вернуть пресет'),'link')}</div>
     ${[presetsView,equalizer,effects,personal][sub]()}`;
 }
+function podsPanel(icons){
+  const linux=os==='linux',linked=podOnline(),pending=pods.status==='connecting';
+  const actions=linked||pending?btn('pods-close',pending?t('Cancel','Отмена'):t('Disconnect controls','Отключить управление'),'link'):
+    linux?btn('pods-scan',podBusy?t('Searching…','Поиск…'):t('Find AirPods','Найти AirPods'),'primary',podBusy):
+      btn('pods-open 0',t('Connect via NTPods','Подключить через NTPods'),'primary');
+  const error={
+    podService:t('NTPods is unavailable. A running local service with the L2CAP receive pipe is required. Studio works without it.',
+                 'Служба NTPods недоступна. Для управления нужна запущенная служба с поддержкой L2CAP. Студия работает и без неё.'),
+    podChannel:t('No response on the AirPods control channel. Check Bluetooth and close other AirPods controllers.',
+                 'AirPods не ответили. Проверьте Bluetooth и закройте другие программы управления AirPods.'),
+    podOffline:t('Connect your AirPods to Windows and NTPods, then try again.',
+                 'Подключите AirPods к Windows и NTPods, затем повторите попытку.'),
+    unconfirmed:t('Mode not confirmed. Wear both earbuds and check that this mode is enabled.',
+                 'Режим не подтверждён. Наденьте оба наушника и проверьте доступность режима.')
+  }[pods.error];
+  let body='';
+  if(linked){
+    const labels=t(['','Off','Noise cancelling','Transparency','Adaptive'],['','Выкл.','Шумоподавление','Прозрачность','Адаптивный']);
+    const symbols=['',...icons,'<path d="M3 9v6m4-10v14m4-16v18m4-14v10m4-8v6m3-4v2"/>'];
+    const levels=[['left',t('Left','Левый')],['right',t('Right','Правый')],['case',t('Case','Кейс')],['headphone',t('Battery','Заряд')]]
+      .filter(([key])=>pods.battery[key]!=null).map(([key,title])=>'<span>'+title+' <b>'+pods.battery[key]+'%</b></span>').join('');
+    if(levels)body+='<div class="pod-levels">'+levels+'</div>';
+    body+=pods.modes.length?'<div class="grid pod-modes">'+pods.modes.map(i=>
+      btn('pods-mode '+i,'<svg viewBox="0 0 24 24">'+symbols[i]+'</svg>'+labels[i],
+        'noise card'+(i===pods.mode?' active':'')+(i===pods.pending?' awaiting':''))).join('')+'</div>':
+      '<p class="muted">'+t('No listening modes reported by this device.','Наушники не сообщили доступные режимы.')+'</p>';
+    if(pods.pending)body+='<p class="muted" role="status">'+t('Waiting for confirmation…','Ждём подтверждения…')+'</p>';
+    if(model!==pods.model)body+='<p class="muted">'+t('Stop playback to switch AutoEQ profiles.','Остановите воспроизведение для смены профиля AutoEQ.')+'</p>';
+  }else if(pending){
+    body='<p class="muted" role="status">'+t('Checking the AirPods connection…','Проверяем связь с AirPods…')+'</p>';
+  }else if(linux){
+    if(!error)body='<p class="muted">'+(podScanned&&!podList.length?
+      t('No connected AirPods found. Connect them in Bluetooth settings first.','AirPods не найдены. Сначала подключите их в настройках Bluetooth.'):
+      t('Connect AirPods in Bluetooth settings, then select your pair here.','Подключите AirPods по Bluetooth, затем выберите свою пару.'))+'</p>';
+    body+=podList.map((name,i)=>'<div class="spread"><b class="ellip">'+esc(name)+'</b>'+btn('pods-open '+i,t('Connect','Подключить'),'link')+'</div>').join('');
+  }else if(!error){
+    body='<p class="muted">'+t('Mode control requires an existing NTPods service on this PC. BlankSound installs no drivers.',
+      'Для режимов нужна уже запущенная служба NTPods на этом ПК. BlankSound не устанавливает драйверы.')+'</p>';
+  }
+  return '<section class="pod-panel"><div class="spread"><h2 class="ellip">'+(linked?esc(pods.name):'AirPods')+'</h2>'+actions+'</div>'+body+
+    (error?'<p role="status" class="muted">'+error+'</p>':'')+'</section>';
+}
+
 function headphones(){
   const n=sony.noise,f=sony.features||{},curveValues=draft||sony.bands,ten=curveValues?.length===10;
-  const connected=online(),waiting=sony.status==='connecting';
+  const connected=online(),waiting=sony.status==='connecting',podLinked=podOnline()||pods.status==='connecting';
   const names=t(['Off','Noise cancelling','Ambient sound'],['Выкл.','Шумоподавление','Прозрачность']);
   const icons=['<circle cx="12" cy="12" r="9"/><path d="M6 6l12 12"/>','<path d="M2 12h3m3-5v10m4-15v20m4-15v10m3-5h3"/>','<path d="M8 16a5 5 0 1 1 8 0l-2 4a3 3 0 0 1-5-1M5 6q7-8 14 0M11 13q0-3 2-1"/>'];
   return `<h1>${t('Headphones','Наушники')}</h1>
+    ${!connected?`<section><div class="spread"><h2>${t('Studio profile','Профиль Студии')}</h2>
+      ${select('model',models.map((s,i)=>[i,labelFor(i)]),model,active()||waiting||podLinked)}</div>
+      <p class="muted">${model<7?t('Stop playback to change your Studio profile.','Для смены профиля Студии остановите воспроизведение.'):t('Choose the exact model for AutoEQ. Listening modes depend on the headphones.','Выберите точную модель для AutoEQ. Доступные режимы зависят от наушников.')}</p></section>`:''}
+   ${podProfile()&&!connected&&!waiting?podsPanel(icons):''}
+   ${podLinked?'':`
+   ${model>6&&!connected&&!waiting?'<details><summary>'+t('Sony Bluetooth controls','Управление Sony по Bluetooth')+'</summary>':''}
    <section><div class="spread"><h2>${connected||waiting?esc(sony.name):t('Paired Sony devices','Сопряжённые Sony')}</h2>
       ${connected||waiting?btn('disconnect',t('Disconnect','Отключить')):btn('scan',busy?t('Searching…','Поиск…'):t('Refresh','Обновить'),'primary',busy)}</div>
       ${connected?'':waiting?t('Reading settings…','Читаем настройки…'):`
@@ -158,6 +246,8 @@ function headphones(){
         ${clients.length?'<details><summary>RFCOMM</summary><label class="row">'+t('Channel (0 = automatic)','Канал (0 = авто)')+'<input type="number" min="0" max="30" id="channel" value="'+channel+'"></label></details>':''}`}
       ${sony.status==='error'?'<p>'+t('Connection lost. Try reconnecting.','Связь потеряна. Повторите подключение.')+'</p>':''}
    </section>
+   ${model>6&&!connected&&!waiting?'</details>':''}
+   `}
    ${connected&&n?`<section><h2>${t('Ambient sound control','Режим окружения')}</h2>
       <div class="grid">${[1,2,0].map(i=>btn('noise '+i,'<svg viewBox="0 0 24 24">'+icons[i]+'</svg>'+names[i],'noise card'+(n.mode===i?' active':''),n.s===1&&i===2)).join('')}</div>
       ${n.mode===2?(sony.max!==1?range('ambient',t('Ambient level','Уровень прозрачности'),n.level,1,sony.max||20,''):'')+(sony.voiceSupported!==false?box('voice',t('Focus on voice','Фокус на голосе'),n.voice):''):''}
@@ -168,9 +258,7 @@ function headphones(){
         ${curve('hw',ten?bands:['Clear Bass','400','1k','2.5k','6.3k','16k'],curveValues,ten?6:10)}
         <div class="spread">${btn('undo',t('Discard','Отменить'),'',!draft)}${btn('send-eq',t('Apply to headphones','Применить в наушниках'),'primary',!draft)}</div>`}
     </section>`:''}
-    ${!connected?`<section><div class="spread"><h2>${t('Studio profile','Профиль Студии')}</h2>
-      ${select('model',models.map((s,i)=>[i,s]).reverse(),model,active()||waiting)}</div>
-      <p class="muted">${t('You can listen to files without Bluetooth controls. Stop playback to change the model used for AutoEQ.','Плеер работает и без управления по Bluetooth. Остановите звук для смены модели AutoEQ.')}</p></section>`:''}`;
+`;
 }
 function source(){
   const linux=os==='linux';
@@ -279,6 +367,13 @@ async function action(key,i){
       edit('pro.filters',filters);break;
     }
     case 'licenses':$('#dialog pre').textContent=await call(key);$('#dialog').showModal();break;
+    case 'pods-scan':
+      podBusy=true;podList=[];podScanned=false;render();
+      try{podList=await call(key);podScanned=true;}finally{podBusy=false;render();}
+      return;
+    case 'pods-open':await call(key,{index:i,model});return;
+    case 'pods-close':await call(key);return;
+    case 'pods-mode':await call(key,i);return;
     case 'scan':busy=true;render();try{clients=await call(key);scanned=true;}finally{busy=false;render();}return;
     case 'connect':draft=null;await call(key,{address:clients[i].address,channel});return;
     case 'noise':await noise({mode:i});return;
@@ -326,8 +421,16 @@ document.addEventListener('change',e=>{
   }
   else if(check?.startsWith('flag.'))done(call('change',{type:'flag',name:check.slice(5),on:el.checked}));
   else if(check)edit(check,el.checked);
-  else if(select==='model'){model=v;apply();side();}
-  else if(select==='out')out=v;
+  else if(select==='model'&&!active()&&!online()&&!podOnline()&&pods.status!=='connecting'&&models[v]){
+    chooseModel(v);
+    const name=devices.find(d=>d.id===out&&d.type==='out')?.name;
+    if(name)localStorage['profile.'+name]=String(v);
+    apply();render();
+  }
+  else if(select==='out'){
+    if(v!==out&&(podOnline()||pods.status==='connecting')){done(call('pods-close'));pods={status:'offline'};}
+    out=v;followOutput();render();
+  }
   else if(select==='in')input=v;
   else if(select)edit(select,v);
   else if(number){if(el.value&&el.validity.valid)edit(number,Math.round(v*factor));else render();}
@@ -341,22 +444,28 @@ function event(msg){
     const outs=devices.filter(d=>d.type==='out');
     out=(outs.find(d=>d.name===previous)||outs.find(d=>d.default)||outs[0])?.id??-1;
     input=devices.find(d=>d.type==='in')?.id??-1;
+    followOutput();
   }
   if(msg.mode){
     mode=msg.mode;duration=msg.length??duration;
-    if(!active()){duration=0;meter=null;if(online()&&model!==sony.model){model=sony.model;apply();}}
+    if(!active()){duration=0;meter=null;if(podOnline()&&model!==pods.model){chooseModel(pods.model);apply();}if(online()&&model!==sony.model){chooseModel(sony.model);apply();}}
   }
   if(msg.profile){
     edit('signature.'+(msg.profile==='ir'?12:11),40);
     say(t('Loaded · 40%','Загружено · 40%'));
   }
+  if(msg.pods){
+    pods=msg.pods;
+    if(podOnline()&&!active()&&pods.model!==model){chooseModel(pods.model);apply();}
+    if(tab!==1){side();return;}
+  }
   if(msg.sony){
     sony=msg.sony;
     if(online()&&model!==sony.model){
       if(active())say(t('Stop playback to update AutoEQ.','Остановите звук для обновления AutoEQ.'));
-      else model=sony.model;
+      else chooseModel(sony.model);
     }
-    if(!online())draft=null;
+    if(!online()){draft=null;followOutput();}
     if(catalog)apply();
     if(tab!==1){if(catalog)side();return;}
   }
@@ -371,7 +480,7 @@ async function init(){
   banks=[presets(0),presets(1)];ears=Array(6).fill(0);
   try{
     const saved=JSON.parse(localStorage.studio);
-    if(saved?.banks?.length===2&&saved.banks.every(b=>catalog[b.index])){
+    if(models[saved?.model]&&[0,1].includes(saved.bank)&&saved?.banks?.length===2&&saved.banks.every(b=>catalog[b.index])){
       for(const b of saved.banks){
         b.mix.signature[11]=b.mix.signature[12]=0;
         await call('mix',{mix:b.mix,model:saved.model,ears:saved.ears,direct:saved.direct,sync,original:false});
@@ -385,13 +494,25 @@ async function init(){
     setInterval(()=>checkUpdates(false),12*60*60*1000);
   }
   if(data.qa){
-    const click=key=>document.querySelector('[data-action="'+key+'"]').click();
+    for(let i=0;i<30 && !devices.some(d=>d.type==='out');i++)await new Promise(r=>setTimeout(r,80));
+    const click=key=>{
+      const button=document.querySelector('[data-action="'+key+'"]');
+      if(!button)throw Error('Missing QA button '+key);
+      button.click();
+    };
     const capture=async name=>{await new Promise(r=>setTimeout(r,300));await call('qa',name);};
     click('lang 0');click('preset 0');await capture('studio');
     click('sub 1');click('add');await capture('eq');click('remove 0');
     click('sub 2');click('lang 1');click('theme');await capture('effects');
     click('sub 3');await capture('personal');click('tab 1');await capture('sony');
-    click('lang 0');click('theme');click('tab 2');await capture('audio');click('updates');await capture('updates');await call('done');
+    const selectModel=document.querySelector('[data-select="model"]');
+    if(selectModel){selectModel.value='11'; selectModel.dispatchEvent(new Event('change',{bubbles:true})); await capture('pods');}
+    const previousOS=os;
+    os='linux';render();await capture('pods-linux');
+    os='win32'; event({pods:{status:'error',error:'podService'}});await capture('pods-windows');
+    event({pods:{status:'online',name:'AirPods 4 ANC',model:11,battery:{left:87,right:100,case:54},mode:3,modes:[2,3,4,1]}});
+    await capture('pods-connected');click('lang 0');click('theme');await capture('pods-en');
+    os=previousOS;event({pods:{status:'offline'}});click('tab 2');await capture('audio');click('updates');await capture('updates');await call('done');
   }
 }
 init().catch(err=>{console.error(err);report('engine');});

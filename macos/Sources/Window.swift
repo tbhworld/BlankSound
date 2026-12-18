@@ -122,7 +122,7 @@ struct HeadphoneArt: View {
                         .accessibilityLabel(photo ? bsText("Вращать 3D-модель"):bsText("Показать фото")).padding(4)
                 }
             }
-            if let mesh {
+            if let mesh, mesh.finishes.count > 1 {
                 HStack(spacing:4) {
                     ForEach(mesh.finishes) { finish in
                         let active = selected?.id == finish.id
@@ -163,13 +163,13 @@ struct DevicePanel:View {
             }.padding(.leading,80).frame(height:54)
             Spacer()
             HeadphoneArt(m:m)
-            let title = Text(m.headset.rawValue).font(.system(size:27,weight:.semibold)).tracking(-0.95)
+            let title = Text(m.title).font(.system(size:27,weight:.semibold)).tracking(-0.95).lineLimit(1).minimumScaleFactor(0.7)
             if m.status == .demo {
                 Menu {
                     ForEach(Headset.allCases) { h in
                         Button { m.select(h.id) } label: {
-                            if h == m.headset { Label(h.rawValue,systemImage:"checkmark") }
-                            else { Text(h.rawValue) }
+                            if h == m.headset { Label(h.title,systemImage:"checkmark") }
+                            else { Text(h.title) }
                         }
                     }
                 } label: {
@@ -192,13 +192,16 @@ struct DevicePanel:View {
                     Text(codec).font(.system(size:11,weight:.medium)).tracking(0.4).foregroundStyle(Color.muted)
                         .padding(.horizontal,6).padding(.vertical,3).overlay(RoundedRectangle(cornerRadius:6).strokeBorder(Color.edge))
                 }
-                if m.state.battery != nil {
+                if m.state.battery != nil && (m.headset.isSony || m.headset.isMax) {
                     HStack(spacing:5) {
                         Image(systemName:m.chargeSymbol).font(.system(size:16))
                         Text(m.batteryText)
                     }.help(m.batteryEstimate.help)
                 }
             }.font(.system(size:13)).lineLimit(1).padding(.top,11)
+            if m.headset.isPods && !m.headset.isMax {
+                PodLevels(report:m.podReport).padding(.top,10)
+            }
             if m.ready, let start = m.connectedAt {
                 VStack(spacing:6) {
                     if m.state.battery != nil {
@@ -266,10 +269,11 @@ struct Root: View {
                             .disabled(m.studio.test != nil).padding(.trailing,8)
                     }
                     if m.tab != 1 { NavItem(name:bsText("Студия"),icon:"waveform"){m.tab = 1} }
-                    if m.tab != 2 { NavItem(name:bsText("Профили"),icon:"square.stack"){m.tab = 2} }
+                    if m.headset.isSony && m.tab != 2 { NavItem(name:bsText("Профили"),icon:"square.stack"){m.tab = 2} }
                 }.frame(height:46).padding(.top,26).padding(.bottom,17)
                 Group {
-                    if m.tab == 0 { Sound(m:m) }
+                    if m.tab == 0 && !m.headset.isSony { OutputPanel(m:m) }
+                    else if m.tab == 0 { Sound(m:m) }
                     else if m.tab == 1 { StudioPane(m:m,studio:m.studio) }
                     else if m.tab == 2 { Profiles(m:m) }
                     else if m.tab == 3 { DeviceList(m:m) }
@@ -302,6 +306,11 @@ struct Root: View {
     var footnote:String {
         if m.status == .demo { return m.hint }
         if let wanted = m.pendingMode { return bsText("Переключаем режим на «\(bsText(wanted.rawValue))»…","Switching to “\(bsText(wanted.rawValue))”…") }
+        if !m.headset.isSony && m.tab == 0 {
+            if !m.studio.info.isEmpty { return m.studio.info }
+            if m.studio.pending { return bsText("Ожидаем ответ macOS. При первом запуске проверьте запрос доступа к системному аудио.") }
+            return m.studio.active ? bsText("Настройки сохраняются для этого выхода. Звук обрабатывается на Mac.","Settings are saved for this output. Sound is processed on your Mac.") : bsText("Включите обработку звука Mac, чтобы услышать изменения.","Turn on Mac audio processing to hear your changes.")
+        }
         if m.tab == 2 { return bsText("Профили хранятся на этом Mac. Откройте профиль, чтобы применить его.") }
         if m.tab == 1 {
             if m.studio.pending{return bsText("Ожидаем ответ macOS. При первом запуске проверьте запрос доступа к системному аудио.")}

@@ -1,8 +1,8 @@
 {
   "name": "blanksound",
   "productName": "BlankSound",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "main": "main.cjs",
   "private": true,
-  "displayVersion": "0.2"
+  "displayVersion": "0.3"
 }

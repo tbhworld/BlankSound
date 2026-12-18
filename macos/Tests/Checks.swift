@@ -9,7 +9,7 @@ struct Checks {
         count += 1
     }
     static func main() throws {
-        try studioChecks();try signatureChecks()
+        try studioChecks();try signatureChecks();try checkAirPods()
         let start = MDRFrame(type:.dataMdr,sequence:0,payload:[0,0])
         check(start.encoded() == [0x3E,0x0C,0,0,0,0,2,0,0,0x0E,0x3C])
         var stream = MDRFrameAssembler()
@@ -67,7 +67,7 @@ struct Checks {
         for tag: UInt8 in [7,0x67,0x57,0x05,0x23,0x51,0xD1,0xD7,0xE7,0xF7] {
             for length in 0...45 { state.receive([tag] + Array(repeating:255,count:length)) }
         }
-        for h in Headset.allCases {
+        for h in Headset.sonyModels {
             check(Headset.parse("Sony "+h.rawValue.lowercased()+" Bluetooth") == h)
             let x = XM5.demo(h)
             check(x.legacy == (h.family == .v1))

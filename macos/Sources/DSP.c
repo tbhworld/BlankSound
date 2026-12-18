@@ -91,7 +91,7 @@ void bs_free(Engine *e){
     if(!e)return;
     disposeIR(e->ir);disposeIR(atomic_load(&e->pending));disposeIR(atomic_load(&e->retired));free(e);
 }
-void bs_model(Engine *e,int model){e->model=model>=1&&model<=6?model:0;}
+void bs_model(Engine *e,int model){e->model=model>=1&&model<(int)(sizeof correction/sizeof correction[0])?model:0;}
 void bs_set(Engine *e,int n,float v){
     if(n>=0 && n<10 && isfinite(v))atomic_store(&e->target[n],(float)clip(v,-12,12));
 }

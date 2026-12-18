@@ -68,11 +68,29 @@ struct BatteryRuntime {
             switch self {
             case .unknown: return bsText("Наушники не передали заряд.")
             case .charging: return bsText("Оценка появится после зарядки.")
-            case .maximum: return bsText("Максимальное время воспроизведения музыки по данным Sony с учётом заряда, кодека и режима. Эквалайзер, громкость и звонки могут сократить время работы.")
+            case .maximum: return bsText("Оценка по заряду и данным производителя. На время работы влияют громкость, режим и звонки.","Based on battery level and manufacturer ratings. Volume, listening mode and calls affect actual runtime.")
             case .learning: return bsText("Нужно снижение заряда как минимум на 3 процентных пункта и 5 минут наблюдения.")
             case .measured: return bsText("Примерное время по расходу заряда за текущее подключение.")
             }
         }
+    }
+
+    // Apple's playback figures, not including the charging case. Until
+    // observed drain is available use the lower reported bud charge.
+    func estimatePods(_ model:Headset, level:Int?, mode:PodMode?) -> Estimate {
+        guard let level, (0...100).contains(level) else { return .unknown }
+        let minutes:Int?
+        switch model {
+        case .pods1,.pods2,.pods4: minutes = 300
+        case .pods3,.pro2: minutes = 360
+        case .pods4ANC: minutes = mode == .off ? 300 : 240
+        case .pro1: minutes = mode == .off ? 300 : 270
+        case .pro3: minutes = 480
+        case .max1: minutes = 1200
+        default: minutes = nil
+        }
+        if let observed = measuredMinutes, observed <= (minutes ?? 3600) { return .measured(observed) }
+        return minutes.map { .maximum($0 * level / 100) } ?? .learning
     }
 
     func estimate(for model: Headset, state: XM5) -> Estimate {

@@ -168,12 +168,16 @@ final class BlankSound: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMen
                 let six = CommandLine.arguments.contains("--xm6")
                 let requested = CommandLine.arguments.first { $0.hasPrefix("--model=") }
                     .flatMap { Headset(rawValue:String($0.dropFirst(8))) }
-                model.demo(requested ?? (six ? .xm6:.xm5))
+                if CommandLine.arguments.contains("--inspect-output") {
+                    await model.previewCurrentOutput()
+                    print(model.headset.rawValue,model.output?.sampleRate ?? 0,model.podReport?.battery ?? -1,model.controls?.mode.name ?? "—")
+                } else { model.demo(requested ?? (six ? .xm6:.xm5)) }
                 if let finish = CommandLine.arguments.first(where: { $0.hasPrefix("--finish=") }) {
                     model.finishID = String(finish.dropFirst(9))
                 }
                 let page = CommandLine.arguments.first(where: { $0.hasPrefix("--studio=") }).flatMap{Int($0.dropFirst(9))}
                 model.tab = CommandLine.arguments.contains("--settings") ? 4 : (page == nil ? 0 : 1)
+                if CommandLine.arguments.contains("--devices") { model.tab = 3 }
                 if CommandLine.arguments.contains("--switch-language") {
                     let before = bsText("Наушники")
                     UserDefaults.standard.set(BSLanguage.code == "en" ? "ru":"en",forKey:BSLanguage.key)
@@ -241,7 +245,7 @@ final class BlankSound: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMen
     }
     @objc func license() { if let url = Bundle.main.url(forResource:"Notices",withExtension:"txt") { NSWorkspace.shared.open(url) } }
     @objc func checkForUpdates() { AppUpdates.shared.check(manual:true) }
-    @objc func about() { NSApp.orderFrontStandardAboutPanel(options:[.credits:NSAttributedString(string:bsText("Независимое приложение для Sony 1000X"))]) }
+    @objc func about() { NSApp.orderFrontStandardAboutPanel(options:[.credits:NSAttributedString(string:bsText("Студия звука для Sony, AirPods и других наушников","Audio studio for Sony, AirPods and other headphones"))]) }
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool { show(); return true }
     func applicationWillTerminate(_ notification: Notification) { _ = keys.activate(false); model.stop() }
     func menuNeedsUpdate(_ menu: NSMenu) {
@@ -253,10 +257,17 @@ final class BlankSound: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMen
             if let symbol { line.image = NSImage(systemSymbolName:symbol,accessibilityDescription:nil) }
             return line
         }
-        let name = model.status == .demo ? bsText("Демо") : model.headset.rawValue
+        let name = model.status == .demo ? bsText("Демо") : model.title
         _ = row("\(name)   ·   " + (model.ready ? model.batteryText : bsText(model.status.rawValue)),nil)
         menu.addItem(.separator())
-        if model.ready {
+        if model.ready && !model.headset.isSony {
+            for mode in model.podModes {
+                let item = row(mode.name,#selector(podAction(_:)),mode.symbol,enabled:model.controls?.writable == true)
+                item.tag = Int(mode.rawValue); item.state = model.controls?.mode == mode ? .on : .off
+            }
+            _ = row(bsText("Студия"),#selector(showStudio),"waveform")
+            if !model.error.isEmpty { _ = row(model.error,nil) }
+        } else if model.ready {
             for (i,mode) in Listening.allCases.enumerated() {
                 let item = row(bsText(mode.rawValue),#selector(selectMode(_:)),mode.icon,enabled:model.supports(mode))
                 item.tag = i; item.state = model.state.noise?.mode == mode ? .on : .off
@@ -288,6 +299,10 @@ final class BlankSound: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMen
     @objc func switchTo(_ sender:NSMenuItem) {
         if let id = sender.representedObject as? String,let target = model.connectedSources.first(where:{$0.id == id}) { model.use(target) }
     }
+    @objc func podAction(_ sender:NSMenuItem) {
+        if let mode = PodMode(rawValue:UInt32(sender.tag)) { model.setPodMode(mode) }
+    }
+    @objc func showStudio() { model.tab = 1; show() }
     @objc func primary() { model.primary() }
     @objc func quit() { NSApp.terminate(nil) }
     @objc func selectMode(_ sender: NSMenuItem) { model.mode(Listening.allCases[sender.tag]) }

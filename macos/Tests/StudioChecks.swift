@@ -186,3 +186,66 @@ extension Checks {
         print(String(format:"OK · 36 profiles / split stereo tap → DSP → interleaved output, %.2f ms per 10 ms block",1000*renderTime/4320))
     }
 }
+
+extension Checks {
+    @MainActor static func checkAirPods() throws {
+        let out = AudioOutputDevice(id:40,name:"Renamed",uid:"12-34-56-78-90-AB:output",sampleRate:48000)
+        let fields = ["device_vendorID":"0x004C","device_productID":"0x201B",
+                      "device_batteryLevelLeft":"67\u{a0}%","device_batteryLevelRight":"100 %",
+                      "device_batteryLevelCase":"48%","device_address":"12:34:56:78:90:ab"]
+        var other = fields
+        other["device_address"] = "00:00:00:00:00:00"
+        other["device_productID"] = "0x2024"
+        func report(_ pairs:[[String:[String:String]]]) throws -> PodReport? {
+            let data = try JSONSerialization.data(withJSONObject:["SPBluetoothDataType":[["device_connected":pairs]]])
+            return PodReport.parse(data,output:out)
+        }
+        let first = try report([["Renamed":other],["Mine":fields]])
+        check(first == PodReport(model:.pods4ANC,left:67,right:100,cradle:48))
+        check(first?.battery == 67)
+        check(try report([["Renamed":other]]) == nil)
+        check(try report([["A":fields],["B":fields]]) == nil)
+        var one = fields
+        one["device_batteryLevelLeft"] = "-1 %"
+        one["device_batteryLevelCase"] = "101%"
+        let single = try report([["A":one]])
+        check(single?.battery == 100 && single?.cradle == nil)
+        one["device_vendorID"] = "0x1234"
+        check(try report([["AirPods":one]]) == nil)
+        check(Headset.parse("AirPods 4 ANC") == nil && Headset.universal.correctionID == 0)
+        check(Set(Headset.allCases.map(\.correctionID)) == Set(Int32(0)...14))
+        let controls = PodControls(mode:.cancel,mask:3,writable:true,offAvailable:false)
+        check(controls.supports(.ambient) && controls.supports(.cancel))
+        check(!controls.supports(.off) && !controls.supports(.adaptive))
+        let runtime = BatteryRuntime()
+        check(runtime.estimatePods(.pods4ANC,level:80,mode:.cancel) == .maximum(192))
+        check(runtime.estimatePods(.pods4ANC,level:80,mode:.off) == .maximum(240))
+        check(runtime.estimatePods(.pods4ANC,level:nil,mode:.off) == .unknown)
+        let suite = "BlankSound.Tests." + UUID().uuidString
+        let prefs = UserDefaults(suiteName:suite)!
+        defer { prefs.removePersistentDomain(forName:suite) }
+        let s = Studio(prefs:prefs)
+        s.change(0,7)
+        s.selectOutput(out.uid); s.choose(1); s.change(0,-7)
+        s.selectOutput("USB"); s.change(0,2)
+        s.selectOutput(nil)
+        check(s.gains[0] == 7 && s.bank == 0 && !s.followSony)
+        let restored = Studio(prefs:prefs)
+        restored.selectOutput(out.uid)
+        check(restored.bank == 1 && restored.gains[0] == -7)
+        restored.selectOutput("USB")
+        check(restored.gains[0] == 2 && !restored.followSony)
+        let session = Session()
+        session.start(test:true); session.demo(.pods4ANC)
+        check(!session.canEQ && session.state.curve == nil && session.podModes.count == 4)
+        session.setPodMode(.adaptive)
+        check(session.controls?.mode == .adaptive && session.currentMode == nil)
+        session.mode(.cancel)
+        check(session.currentMode == .cancel)
+        session.demo(.universal)
+        check(session.controls == nil && session.podReport == nil && session.state.noise == nil)
+        session.demo(.xm5)
+        check(session.canEQ && session.supports(.ambient) && session.controls == nil)
+        session.stop()
+    }
+}

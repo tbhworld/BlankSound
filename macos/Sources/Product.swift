@@ -47,7 +47,7 @@ final class ProductView: SCNView {
     private var start: CGPoint = .zero
     private var from: CGFloat = 0
     private var tilt: CGFloat = 0
-    private let neutral = SCNVector3(0.18, -0.795, 0.115)
+    private var neutral: SCNVector3 { model?.isPods == true && model?.isMax != true ? SCNVector3(0.12,-0.23,-0.05) : SCNVector3(0.18,-0.795,0.115) }
 
     override func mouseDown(with event:NSEvent) {
         if event.clickCount == 2 { resetPose(); return }

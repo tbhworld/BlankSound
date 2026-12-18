@@ -73,6 +73,8 @@ def build(args):
         native = HERE / 'native'
         subprocess.run(cc + ['-I',cache,'-I',DSP,native/'audio.c',native/'device.c',DSP/'DSP.c',
                              '-o',bins/('audio'+suffix)], check=True)
+        if not win:
+            subprocess.run(cc + [native/'pods.c','-o',bins/'pods'], check=True)
         libs = ['-lws2_32','-lbthprops'] if win else []
         subprocess.run(cc + [native/'control.c',*libs,'-o',bins/('control'+suffix)], check=True)
         subprocess.run(['go','build','-buildvcs=false','-trimpath','-ldflags=-s -w','-o',bins/('update'+suffix),'.'],

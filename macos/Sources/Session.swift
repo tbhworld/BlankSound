@@ -30,6 +30,129 @@ enum Status: String {
         }
     }
     let studio = Studio()
+    var output:AudioOutputDevice?
+    var podReport:PodReport?
+    var controls:PodControls?
+    var pendingPod:PodMode?
+    var title:String { headset == .universal ? output?.name ?? headset.title : headset.title }
+    var modeTitle:String? { controls?.mode.name ?? state.noise.map { bsText($0.mode.rawValue) } }
+    var currentMode:Listening? {
+        if let value = controls?.mode { return Listening.allCases.first { PodMode($0) == value } }
+        return state.noise?.mode
+    }
+    var podModes:[PodMode] { PodMode.allCases.filter { controls?.supports($0) == true } }
+    private var reading:Task<Void,Never>?
+    @ObservationIgnored private var nextBattery = Date.distantPast
+    @ObservationIgnored private var knownOff = false
+    @ObservationIgnored private var queuedPod:PodMode?
+    static let outputChoice = "current-output"
+    var loadingProfile:Bool { reading != nil && (headset == .universal || headset == .pods) }
+    func setProcessing(_ on:Bool) {
+        if on {
+            guard status != .demo, !loadingProfile else { return }
+            studio.start(for:headset,endpoint:output?.uid)
+        } else { studio.stop() }
+    }
+    func openAudioSettings() {
+        let path = headset.isPods ? "com.apple.HeadphoneSettings" : "com.apple.Sound-Settings.extension"
+        if let url = URL(string:"x-apple.systempreferences:" + path),NSWorkspace.shared.open(url) { return }
+        Self.bluetooth()
+    }
+    private func refreshModes(_ out:AudioOutputDevice) {
+        guard headset.isPods, podReport != nil, !busy else { return }
+        let fresh = PodControls.read(out,allowOff:knownOff || headset == .pods4ANC || headset == .pro1 || headset == .max1)
+        if fresh?.offAvailable == true { knownOff = true }
+        if controls != fresh {
+            let previous = controls?.mode
+            controls = fresh
+            if let previous, let mode = fresh?.mode, previous != mode { signal?(mode.name) }
+        }
+    }
+    func setPodMode(_ target:PodMode) {
+        guard headset.isPods, let controls,controls.supports(target),controls.writable else { return }
+        if status == .demo { self.controls = PodControls(mode:target,mask:controls.mask,writable:true,offAvailable:true); return }
+        guard status == .connected, let out = output else { return }
+        if busy { queuedPod = target; return }
+        guard target != controls.mode else { return }
+        let token = epoch
+        busy = true; pendingPod = target; error = ""
+        active = Task {
+            let confirmation = await PodControls.set(target,outputUID:out.uid,allowOff:controls.offAvailable)
+            guard epoch == token else { return }
+            busy = false; pendingPod = nil
+            guard let route = try? AudioDevices.defaultOutput(), route.uid == out.uid else { queuedPod = nil; scan(); return }
+            refreshModes(route)
+            if confirmation == nil || self.controls?.mode != target {
+                error = bsText("AirPods не подтвердили режим. Наденьте оба наушника и попробуйте ещё раз.","AirPods did not confirm the mode. Wear both earbuds and try again.")
+            }
+            if let next = queuedPod { queuedPod = nil; setPodMode(next) }
+        }
+    }
+    private func receiveReport(_ report:PodReport?) {
+        let previous = state.battery
+        let first = podReport == nil
+        if report == nil { controls = nil }
+        podReport = report
+        state.firmware = report?.firmware
+        state.battery = report?.battery
+        if let level = state.battery {
+            runtime.record(level,charging:false,at:Date())
+            if status == .connected && level <= 20 && (previous ?? 100) > 20 {
+                signal?(bsText("Низкий заряд · ") + batteryText)
+            } else if status == .connected && first { signal?(bsText("Подключены")) }
+        }
+    }
+    #if QA
+    func previewCurrentOutput() async {
+        guard let out = matchOutput() else { return }
+        useOutput(out,force:true)
+        await reading?.value
+    }
+    #endif
+    private func useOutput(_ out:AudioOutputDevice, force:Bool) {
+        if output?.uid != out.uid || output?.id != out.id {
+            if studio.active { studio.stop() }
+            reset(.connected)
+            selectedID = Self.outputChoice
+            if tab == 2 { tab = 0 }
+            headset = out.name.localizedCaseInsensitiveContains("AirPods") ? .pods : .universal
+            studio.selectOutput(out.uid)
+            studio.receive(headset,nil,nil)
+            connectedAt = Date()
+        }
+        if output != out { output = out }
+        refreshModes(out)
+        guard out.isBluetooth, reading == nil, force || Date() >= nextBattery else { return }
+        nextBattery = Date().addingTimeInterval(35)
+        let token = epoch
+        reading = Task { [weak self] in
+            let report = await PodReport.read(out)
+            guard let self, self.epoch == token else { return }
+            self.reading = nil
+            guard let route = try? AudioDevices.defaultOutput(),route.uid == out.uid else { return }
+            if let report, self.headset != report.model {
+                self.headset = report.model
+                self.studio.receive(report.model,nil,nil)
+            }
+            if report == nil && self.headset == .universal { self.nextBattery = Date().addingTimeInterval(180) }
+            self.receiveReport(report)
+            self.refreshModes(route)
+        }
+    }
+    // Follow the selected audio output before attempting Sony's MDR service.
+    // Built-in speakers and non-Bluetooth interfaces are explicit opt-ins.
+    private func matchOutput() -> AudioOutputDevice? {
+        guard pinned.isEmpty || pinned == Self.outputChoice,
+              let out = try? AudioDevices.defaultOutput() else { return nil }
+        if pinned == Self.outputChoice { return out }
+        if Headset.parse(out.name) != nil { return nil }
+        if out.isBluetooth { return out }
+        var a = AudioObjectPropertyAddress(mSelector:kAudioDevicePropertyDataSource,mScope:kAudioDevicePropertyScopeOutput,mElement:0)
+        var size:UInt32 = 4, source:UInt32 = 0
+        if AudioObjectGetPropertyData(out.id,&a,0,nil,&size,&source) == noErr, source == 0x6864706e { return out }
+        return nil
+    }
+
     var candidates = [Paired]()
     var selectedID = ""
     var pinned = ""
@@ -41,11 +164,14 @@ enum Status: String {
     @ObservationIgnored var wasPlaying = false
     @ObservationIgnored var lastSourceRead = Date.distantPast
     @ObservationIgnored var answerMulti: Bool?
-    var batteryEstimate: BatteryRuntime.Estimate { runtime.estimate(for:headset,state:state) }
+    var batteryEstimate: BatteryRuntime.Estimate {
+        headset.isPods ? runtime.estimatePods(headset,level:state.battery,mode:controls?.mode) : runtime.estimate(for:headset,state:state)
+    }
     var connectedSources:[SourceDevice] { state.features[.multi] == false ? [] : state.sources.filter(\.connected) }
     var canAmbient:Bool { state.noise?.variant != 1 && state.noise != nil }
     func select(_ id:String) {
-        guard !busy,!connecting else { return }
+        guard !busy,!connecting,!studio.pending else { return }
+        if studio.active { studio.stop() }
         if status == .demo,let choice = Headset(rawValue:id) { demo(choice); return }
         pinned = id
         reset(.offline); retry = .distantPast; scan(force:!id.isEmpty)
@@ -209,12 +335,11 @@ enum Status: String {
             saved = items.filter { Curve(values:$0.values).valid }
         }
         if test { status = .offline; return }
-        manager = CBCentralManager(delegate:self, queue:.main, options:[CBCentralManagerOptionShowPowerAlertKey:false])
-        if CBManager.authorization == .denied || CBManager.authorization == .restricted { status = .denied }
+        scan()
         polling = Task { [weak self] in
             while !Task.isCancelled {
                 try? await Task.sleep(for:.seconds(4))
-                self?.scan()
+                if !Task.isCancelled { self?.scan() }
             }
         }
     }
@@ -234,7 +359,8 @@ enum Status: String {
     private var sendingMode: Listening?
     var pendingMode: Listening? { queuedMode ?? sendingMode }
     func supports(_ value: Listening) -> Bool {
-        ready && state.noise != nil && (value != .ambient || canAmbient)
+        if headset.isPods { return ready && controls?.writable == true && controls?.supports(PodMode(value)) == true }
+        return ready && state.noise != nil && (value != .ambient || canAmbient)
     }
     func finishOperation() {
         busy = false; answerMulti = nil; sendingMode = nil
@@ -245,6 +371,7 @@ enum Status: String {
         }
     }
     func mode(_ value: Listening) {
+        if headset.isPods { setPodMode(PodMode(value)); return }
         guard supports(value), var n = state.noise else { return }
         if busy { queuedMode = value; return }
         previewLevel = nil
@@ -269,9 +396,8 @@ enum Status: String {
         case .waiting,.denied: Self.bluetooth(privacy:true)
         case .unpaired,.radioOff: Self.bluetooth()
         case .demo:
-            headset = previousModel; (sixDraft,tenDraft) = drafts
-            reset(.offline); retry = .distantPast; scan()
-        case .connected: refresh()
+            reset(.offline); headset = previousModel.isSony ? previousModel : .xm5; (sixDraft,tenDraft) = drafts; retry = .distantPast; scan()
+        case .connected: if headset.isSony { refresh() } else { scan(force:true) }
         case .offline,.failed,.basic: retry = .distantPast; scan(force:true)
         default: break
         }
@@ -282,13 +408,31 @@ enum Status: String {
         guard !connecting && !busy && !studio.pending else { return }
         if studio.active { studio.stop() }
         if status != .demo { previousModel = headset; drafts = (sixDraft,tenDraft); sixDraft = nil; tenDraft = nil }
-        reset(.demo); headset = choice; state = .demo(choice); currentMac = state.sources.first?.id ?? ""; connectedAt = Date()
+        reset(.demo); headset = choice; connectedAt = Date()
+        if choice.isSony {
+            state = .demo(choice); currentMac = state.sources.first?.id ?? ""
+        } else {
+            if tab == 2 { tab = 0 }
+            studio.selectOutput("demo."+choice.id)
+            if choice.isPods {
+                receiveReport(choice.isMax ? PodReport(model:choice,single:84) : PodReport(model:choice,left:84,right:92,cradle:68))
+                if [.pods4ANC,.pods5,.pro1,.pro2,.pro3,.max1,.max2].contains(choice) {
+                    controls = PodControls(mode:.ambient,mask:[.pro1,.max1].contains(choice) ? 3:7,writable:true,offAvailable:true)
+                }
+            }
+        }
         studio.receive(headset,state.noise?.mode,state.curve)
     }
     func stop() { studio.shutdown(); polling?.cancel(); reset(.offline) }
     private func reset(_ new: Status, message: String = "") {
         studio.receive(nil,nil,nil)
         epoch = UUID()
+        reading?.cancel(); reading = nil; nextBattery = .distantPast
+        knownOff = false; controls = nil; podReport = nil; pendingPod = nil; queuedPod = nil
+        if !headset.isSony {
+            output = nil; headset = .xm5; selectedID = ""
+            studio.selectOutput(nil)
+        }
         active?.cancel(); active = nil
         link?.close(); link = nil; state = XM5(); detail = message
         wasPlaying = false; currentMac = ""; priority = false; answerMulti = nil
@@ -302,8 +446,32 @@ enum Status: String {
         if interrupted { error = bsText("Связь прервалась. Проверьте настройку после подключения.") }
         retry = Date().addingTimeInterval(18)
     }
+    private func sonyOptions(_ paired:[IOBluetoothDevice]) -> [Paired] {
+        paired.compactMap { d -> Paired? in
+            guard let name = d.name, !name.uppercased().hasPrefix("LE_"),let model = Headset.parse(name),let id = d.addressString else { return nil }
+            return Paired(id:id,model:model,connected:d.isConnected())
+        }
+    }
     private func scan(force: Bool = false) {
-        guard !keepOffline, status != .demo, let manager else { return }
+        guard !keepOffline, status != .demo else { return }
+        if let route = matchOutput() {
+            if manager?.state == .poweredOn {
+                let paired = (IOBluetoothDevice.pairedDevices() as? [IOBluetoothDevice]) ?? []
+                let known = sonyOptions(paired)
+                if candidates != known { candidates = known }
+            }
+            useOutput(route,force:force)
+            return
+        }
+        if output != nil {
+            if studio.active { studio.stop() }
+            reset(.offline)
+        }
+        guard let manager else {
+            self.manager = CBCentralManager(delegate:self,queue:.main,options:[CBCentralManagerOptionShowPowerAlertKey:false])
+            if CBManager.authorization == .denied || CBManager.authorization == .restricted { status = .denied }
+            return
+        }
         switch manager.state {
         case .unauthorized: if status != .denied { reset(.denied) }; return
         case .poweredOn: break
@@ -312,12 +480,10 @@ enum Status: String {
         }
         if connecting { return }
         let paired = (IOBluetoothDevice.pairedDevices() as? [IOBluetoothDevice]) ?? []
-        let options = paired.compactMap { d -> Paired? in
-            guard let name = d.name, !name.uppercased().hasPrefix("LE_"),let model = Headset.parse(name),let id = d.addressString else { return nil }
-            return Paired(id:id,model:model,connected:d.isConnected())
-        }
+        let options = sonyOptions(paired)
         if candidates != options { candidates = options }
-        let choice = pinned.isEmpty ? (options.first(where:{$0.id == selectedID && $0.connected}) ?? options.first(where:\.connected) ?? options.first) : options.first(where:{$0.id == pinned})
+        let selected = (try? AudioDevices.defaultOutput()).flatMap { Headset.parse($0.name) }
+        let choice = pinned.isEmpty ? (options.first(where: { $0.connected && $0.model == selected }) ?? options.first(where:{$0.id == selectedID && $0.connected}) ?? options.first(where:\.connected) ?? options.first) : options.first(where:{$0.id == pinned})
         guard let choice, let device = paired.first(where:{$0.addressString == choice.id}) else {
             if status != .unpaired { reset(.unpaired) }
             return
@@ -418,7 +584,7 @@ enum Status: String {
         }
     }
     func apply(_ change: Edit) {
-        guard ready, !busy, let commands = state.commands(for:change) else { return }
+        guard headset.isSony, ready, !busy, let commands = state.commands(for:change) else { return }
         error = ""
         if status == .demo {
             switch change {

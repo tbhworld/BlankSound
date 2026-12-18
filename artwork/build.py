@@ -278,8 +278,128 @@ def build(model):
     return m.export()
 
 
+# Small in-ear products are shown above the case. Vary shell, tip, stem, vents
+# and case proportions by family. Models are illustrative, not CAD scans.
+PODS = {
+    'AirPods': 'classic', 'AirPods 1': 'classic', 'AirPods 2': 'classic',
+    'AirPods 3': 'short', 'AirPods 4': 'open', 'AirPods 4 ANC': 'anc', 'AirPods 5': 'anc',
+    'AirPods Pro': 'in-ear', 'AirPods Pro 2': 'pro', 'AirPods Pro 3': 'pro3',
+    'AirPods Max': 'max', 'AirPods Max 2': 'max', 'Universal': 'generic',
+}
+
+
+def shell(m, mat, center, radii, exponent=1, twist=0, angle=0):
+    # Swept superellipsoid with normals calculated in the final basis.
+    rows = []
+    for i in range(29):
+        a = (i/28-.5)*(pi-.0004)
+        y = radii[1]*curve(sin(a), exponent)
+        row = []
+        for b in circle(48):
+            x = radii[0]*curve(cos(a)*cos(b), exponent)
+            z = -radii[2]*curve(cos(a)*sin(b), exponent)
+            x, z = x*cos(twist)+z*sin(twist), z*cos(twist)-x*sin(twist)
+            row.append((center[0]+x*cos(angle)-y*sin(angle), center[1]+x*sin(angle)+y*cos(angle), center[2]+z))
+        rows.append(row)
+    m.surface(mat,rows)
+
+
+def earbuds(shape):
+    m = Mesh()
+    classic = shape == 'classic'
+    pro = shape in ('pro','in-ear','pro3')
+    h = .95 if classic else .82
+    w = 1.10 if classic else 1.62 if pro else 1.40
+    y = -1.20
+    # Rounded case, lid seam, status LED, hinge, port and small grille.
+    shell(m,'body',(0,y,0),(w,h,.64),.52)
+    shell(m,'pad',(0,y+.275,0),(w*.996,.018,.641),.45)
+    shell(m,'well',(0,y+.05,.641),(.056,.056,.012))
+    shell(m,'trim',(0,y+.05,.65),(.039,.039,.009))
+    shell(m,'metal',(0,y+.245,-.635),(.59,.078,.018),.35)
+    shell(m,'port',(0,y-h,.01),(.208,.018,.064),.64)
+    if shape in ('anc','pro','pro3'):
+        for i in range(3):
+            shell(m,'well',(.50+i*.10,y-h+.012,0),(.027,.02,.027))
+    m.mirror = True
+    b = 1.49
+    x = .89 if pro else .81
+    angle = .24 if pro else .29
+    # Stem runs outward from the acoustic body. Metal charging contact at foot.
+    top = (x+.26,b-.01,-.06)
+    bottom = (x+.26+(.40 if classic else .33), .00 if classic else .21, -.16)
+    m.bar('body',bottom,top,.185,.20,.89,36)
+    shell(m,'body',top,(.21,.26,.23))
+    shell(m,'metal',bottom,(.179,.067,.196),.69,angle=angle)
+    shell(m,'port',(bottom[0]+.015,bottom[1]-.061,bottom[2]),(.072,.016,.076),angle=angle)
+    # Force sensor and upper microphone.
+    if not classic:
+        shell(m,'metal',(x+.44,.91,.075),(.076,.23,.012),.82,angle=angle)
+    radius = .43 if classic else .53
+    shell(m,'body',(x,b,0),(radius+.06,radius,.49),.93,angle=angle)
+    if pro:
+        shell(m,'pad',(x-.416,b-.138,.22),(.276,.306,.264),.79,twist=-.85,angle=angle)
+        shell(m,'body',(x-.437,b-.16,.255),(.284,.318,.266),.78,twist=-.85,angle=angle)
+        shell(m,'well',(x-.606,b-.218,.43),(.119,.143,.032),.85,twist=-.78,angle=angle)
+    else:
+        shell(m,'body',(x-.216,b-.09,.19),(.301,.338,.354),.92,twist=-.68,angle=angle)
+        shell(m,'port',(x-.355,b-.145,.489),(.157,.187,.034),.86,twist=-.52,angle=angle)
+        shell(m,'well',(x-.362,b-.145,.511),(.137,.165,.022),.86,twist=-.52,angle=angle)
+    shell(m,'well',(x+.186,b+.132,.441),(.083,.164,.035),.83,twist=.26,angle=.66)
+    shell(m,'port',(x+.25,b+.224,-.379),(.10,.169,.045),.76,twist=-.52,angle=.68)
+    shell(m,'well',(x+.41,b-.1,.28),(.043,.047,.03))
+    if shape not in ('classic','short'):
+        shell(m,'port',(x-.045,b+radius-.017,0),(.153,.027,.072),.76)
+    return m.export()
+
+
+def overear(maximum):
+    m = Mesh()
+    # Broad suspended crown, two round rails and telescopic stems.
+    span = 1.60
+    for z in (-.31,.31):
+        rows = []
+        for i in range(65):
+            t = pi*i/64
+            rows.append([((span+.082*cos(b))*cos(t),.48+(1.71+.082*cos(b))*sin(t),z-.082*sin(b)) for b in circle(16)])
+        m.surface('body',rows)
+    rows = []
+    for i in range(65):
+        t = pi*i/64
+        rows.append([((span+.05*curve(cos(b),.6))*cos(t),
+                      .48+(1.56+.15*abs(cos(t))+.055*curve(cos(b),.6)+.15*sin(b)**2)*sin(t),
+                      -.325*sin(b)) for b in circle(32)])
+    m.surface('pad',rows)
+    m.mirror = True
+    m.bar('body',(span,.36,0),(span,.62,0),.34,.097)
+    m.bar('metal',(span,.04,0),(span,.46,0),.065,.065,1)
+    angle = -.13
+    shell(m,'body',(1.6,-.99,0),(.30,1.12,.91),.54,angle=angle)
+    shell(m,'metal',(1.331,-1.03,0),(.096,1.04,.861),.55,angle=angle)
+    shell(m,'pad',(1.119,-1.059,0),(.233,1.06,.877),.59,angle=angle)
+    shell(m,'well',(.915,-1.079,0),(.066,.720,.553),.75,angle=angle)
+    shell(m,'port',(1.554,-1.992,.392),(.08,.03,.19),.65)
+    if maximum:
+        m.mirror = False
+        shell(m,'metal',(1.719,.105,.414),(.105,.077,.105),.54)
+        shell(m,'trim',(1.719,.097,-.418),(.089,.043,.202),.64)
+    return m.export()
+
+
+def other_model(name,shape):
+    if shape in ('max','generic'):
+        colors = 'black silver blue pink' if shape == 'max' else 'black silver'
+        return dict(name=name,finishes=[finish(key,5) for key in colors.split()],parts=overear(shape=='max'))
+    porcelain = dict(id='white',en='White',ru='Белый',
+                     colors=dict(body=0xEAECEF,pad=0x9B9EA6,metal=0xB9BECB,trim=0x47D579,well=0x303239,port=0x101218))
+    return dict(name=name,finishes=[porcelain],parts=earbuds(shape))
+
+
 def generate(directory):
     directory.mkdir(exist_ok=True, parents=True)
+    for name, shape in PODS.items():
+        scene = other_model(name,shape)
+        (directory/(name+'.json')).write_text(json.dumps(scene, separators=(',', ':')), encoding='utf8')
     for name, (model, finishes) in MODELS.items():
         scene = dict(name=name, finishes=[finish(key, model) for key in finishes.split()], parts=build(model))
         (directory/(name+'.json')).write_text(json.dumps(scene, separators=(',', ':')), encoding='utf8')

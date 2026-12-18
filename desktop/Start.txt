@@ -1,9 +1,9 @@
-BlankSound 0.2 · Windows / Linux
-Independent project. Sony does not maintain this application.
+BlankSound 0.3 · Windows / Linux
+Independent project. Sony and Apple do not maintain this application.
 
 EN
 Keep the BlankSound folder intact and writable for in-place updates.
-Use ↻ 0.2 in the top bar to check for releases or turn off background checks.
+Use ↻ 0.3 in the top bar to check for releases or turn off background checks.
 BlankSound checks GitHub at startup and every 12 hours. It downloads verified
 updates and asks before restarting. Your audio stays on your computer.
 
@@ -11,14 +11,24 @@ Extract the entire archive. Start BlankSound.exe on Windows or ./blanksound
 on Linux as a regular user. The app has an EN / RU switch in the top bar.
 Drag the 3D preview to rotate it. Double-click to reset the view.
 Use the color swatches below it. The color is saved separately per model.
-When offline, choose Headphones → Studio profile to switch models and AutoEQ.
+Choose Headphones → Studio profile to select your AirPods model or Other headphones.
+Stop playback to change profiles. Studio EQ works locally on the computer.
+
+AirPods battery and listening modes are experimental and tested with simulated
+devices. Connect in Bluetooth settings and choose your exact AirPods model above.
+On Linux, close other AirPods controllers and use Find AirPods → Connect.
+Requires BlueZ with bluetoothctl and an available Bluetooth Classic L2CAP channel.
+On Windows, use Connect via NTPods with a running local NTPods service that
+provides the L2CAP receive pipe. BlankSound includes no drivers. Keep Windows
+security protections enabled. Studio EQ works without NTPods.
+
 Choose your headphones in Audio. Open a WAV, MP3 or FLAC file to play it.
 Select a Studio preset. Compare using Original or switch between banks A and B.
 Sony EQ compensation is off by default. Change it in Studio → Equalizer.
 Your choice persists across presets, A/B banks and restarts.
 Direct EQ keeps the 10 graphic bands independent of Sony EQ compensation.
 
-To control headphones, pair them with the OS, close other Sony controllers
+To control Sony headphones, pair them with the OS, close other Sony controllers
 and use Headphones → Refresh → Connect. Linux requires Bluetooth, bluetoothctl
 and sdptool (BlueZ). Only controls reported by your device are shown.
 Use Apply to headphones to write EQ changes. The graphic EQ in Studio is local.
@@ -32,7 +42,7 @@ Restore the source app's output before closing BlankSound.
 
 RU
 Для обновлений сохраните имя папки BlankSound и разместите её там, где есть
-права на запись. Нажмите ↻ 0.2 вверху для проверки или отключения обновлений.
+права на запись. Нажмите ↻ 0.3 вверху для проверки или отключения обновлений.
 Приложение проверяет GitHub при запуске и каждые 12 часов. Оно загружает
 проверенные обновления и спрашивает перед перезапуском. Аудио остаётся на ПК.
 
@@ -40,14 +50,25 @@ RU
 на Linux от обычного пользователя. Переключатель EN / RU находится вверху.
 Вращайте 3D-модель мышью. Двойной щелчок вернёт исходный ракурс.
 Цвет под изображением сохраняется отдельно для каждой модели.
-Без подключения модель и AutoEQ меняются в «Наушники» → «Профиль Студии».
+В «Наушники» → «Профиль Студии» выберите модель AirPods или «Другие наушники».
+Остановите воспроизведение перед сменой профиля.
+
+Заряд и управление режимами AirPods экспериментальные. Проверены на имитации
+ответов наушников. Подключите AirPods в настройках Bluetooth и выберите свою
+модель в профиле. На Linux закройте другие программы управления AirPods
+и нажмите «Найти AirPods» → «Подключить». Нужны BlueZ с bluetoothctl
+и свободный канал Bluetooth Classic L2CAP.
+На Windows нажмите «Подключить через NTPods». На ПК уже должна работать служба
+NTPods с каналом приёма L2CAP. BlankSound не устанавливает драйверы. Оставьте
+защиту Windows включённой. Эквалайзер «Студии» работает и без NTPods.
+
 Выберите наушники в разделе «Аудио». Откройте WAV, MP3 или FLAC.
 Выберите пресет в Студии. Сравните с «Оригиналом» или переключите банки A и B.
 «Учитывать эквалайзер Sony» по умолчанию выключено. Переключатель находится
 в «Студии» → «Эквалайзер». Выбор сохраняется при смене пресетов и банков A/B,
 а также после перезапуска. «Прямой EQ» исключает 10 полос из компенсации.
 
-Выполните сопряжение в системе и закройте другие программы управления Sony.
+Для управления Sony выполните сопряжение в системе и закройте другие программы управления Sony.
 Откройте «Наушники» → «Обновить» → «Подключить». На Linux нужны Bluetooth,
 bluetoothctl и sdptool из BlueZ. Функции зависят от модели и прошивки.
 Для записи EQ нажмите «Применить в наушниках». EQ Студии работает на компьютере.

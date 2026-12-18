@@ -4,6 +4,8 @@ const exec=require('node:util').promisify(execFile);
 const path=require('node:path'),fs=require('node:fs'),readline=require('node:readline');
 const {pathToFileURL}=require('node:url');
 const {Headphones,scan}=require('./sony.cjs');
+const {Pods,pairedPods}=require('./pods.cjs');
+let pods, podList=[];
 const {num,commands}=require('./mixer.cjs');
 const win=process.platform==='win32';
 const bin=name=>path.join(__dirname,'bin',name+(win?'.exe':''));
@@ -39,7 +41,7 @@ async function handle(command,v){
   switch(command){
     case 'check-update':return checkUpdate(v?.manual===true,v?.language);
     case 'product':
-      if (typeof v!=='string'||!/^(MDR-1000X|WH-1000X(M[2-6]|X))$/.test(v)) throw Error('invalid');
+      if (typeof v!=='string'||!/^(MDR-1000X|WH-1000X(M[2-6]|X)|AirPods( [1-5]| 4 ANC| Pro( [23])?| Max( 2)?)?|Universal)$/.test(v)) throw Error('invalid');
       return JSON.parse(await fs.promises.readFile(path.join(__dirname,'Models',v+'.json'),'utf8'));
     case 'init':
       write('list');return {version:require('./package.json').displayVersion,os:process.platform,locale:app.getLocale(),catalog:require('./catalog.json'),qa,mode,devices};
@@ -71,10 +73,29 @@ async function handle(command,v){
         virtualID=stdout.trim();
       }
       write('list');break;
+    case 'pods-scan':
+      if(process.platform!=='linux')throw Error('unsupported');
+      podList=[];
+      try{podList=await pairedPods();}catch{throw Error('scan');}
+      return podList.map(({name})=>name);
+    case 'pods-open':{
+      const client=win?{name:'AirPods'}:podList[v?.index];
+      if(!client||!num(v?.model,7,18)||(!win&&!num(v.index,0,podList.length-1)))throw Error('device');
+      if(link?.state.status==='online'||link?.state.status==='connecting')throw Error('unsupported');
+      pods?.close();
+      const session=pods=new Pods(state=>{if(pods===session)send({pods:state});});
+      session.open(bin('pods'),{...client,model:v.model});
+      break;
+    }
+    case 'pods-close':pods?.close();pods=null;break;
+    case 'pods-mode':
+      if(!pods)throw Error('offline');
+      pods.change(v);break;
     case 'scan':clients=await scan(bin('control'));return clients;
     case 'connect':{
       const client=clients.find(c=>c.address===v.address);
       if(!client||!num(v.channel,0,30))throw Error('device');
+      pods?.close();pods=null;
       link?.close();const hw=link=new Headphones(bin('control'),client,sony=>send({sony}));
       try{await hw.open(v.channel);}catch(e){hw.close('error');throw e;}
       break;
@@ -95,7 +116,7 @@ async function handle(command,v){
 ipcMain.handle('blank',async(event,cmd,value)=>{
   if(event.senderFrame?.url!==start||event.sender!==window.webContents)throw Error('origin');
   try{return {data:await handle(cmd,value)};}
-  catch(e){return {error:['engine','invalid','timeout','service','unconfirmed','unsupported','offline','decode','device','pulse'].includes(e.message)?e.message:cmd==='sink'?'pulse':cmd==='scan'?'scan':'connect'};}
+  catch(e){return {error:['engine','invalid','timeout','scan','service','unconfirmed','unsupported','offline','decode','device','pulse'].includes(e.message)?e.message:cmd==='sink'?'pulse':cmd==='scan'?'scan':'connect'};}
 });
 if(!app.requestSingleInstanceLock())app.quit();
 else{
@@ -115,7 +136,7 @@ else{
   app.on('window-all-closed',()=>app.quit());
   app.on('before-quit',e=>{
     if(closing)return;
-    closing=true;link?.close();audio?.stdin.end('quit\n');
+    closing=true;link?.close();pods?.close();audio?.stdin.end('quit\n');
     if(virtualID){
       e.preventDefault();exec('pactl',['unload-module',virtualID],{timeout:2500}).catch(()=>{}).finally(()=>app.quit());
     }

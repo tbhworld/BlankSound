@@ -49,7 +49,8 @@
     depth.fill(-Infinity);
     pixels.data.fill(0);
     const sx=Math.sin(pitch), cx=Math.cos(pitch), sy=Math.sin(yaw), cy=Math.cos(yaw);
-    const sz=Math.sin(.115), cz=Math.cos(.115), zoom=size/5.28;
+    const roll=device.startsWith('AirPods')&&!device.includes('Max')?-.05:.115;
+    const sz=Math.sin(roll), cz=Math.cos(roll), zoom=size/5.28;
     for (const {vertices:v, indices, projected:p, material} of mesh.parts) {
       const color=finish.colors[material];
       const shiny=material==='metal'||material==='trim';
@@ -81,7 +82,7 @@
   function invalidate() {
     if (!frame) frame=requestAnimationFrame(paint);
   }
-  function reset() { yaw=-.795; pitch=.18; invalidate(); }
+  function reset() { const buds=device.startsWith('AirPods')&&!device.includes('Max'); yaw=buds?-.23:-.795; pitch=buds ? .12 : .18; invalidate(); }
   function rotate(x,y) { yaw=x; pitch=Math.max(-.88, Math.min(.88,y)); invalidate(); }
   canvas.onpointerdown=e=>{
     if (e.button!==0) return;
@@ -112,6 +113,7 @@
     const key='product.finish.'+device;
     canvas.title=ru?'Вращайте мышью или стрелками. Двойной щелчок вернёт исходный ракурс.':'Drag or use arrow keys to rotate. Double-click to reset.';
     swatches.setAttribute('aria-label',ru?'Цвет наушников':'Headphone color');
+    swatches.hidden=mesh.finishes.length===1;
     swatches.replaceChildren(...mesh.finishes.map(value=>{
       const button=document.createElement('button');
       button.type='button';

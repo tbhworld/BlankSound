@@ -59,6 +59,13 @@ test('Shared 3D meshes, interactive rotation and per-model finishes',async t=>{
     assert.equal(store.get('product.finish.'+name),buttons.at(-1).dataset.finish);
   }
   assert.equal(defaults.size,7);
+  const families=new Set();
+  for(const name of ['AirPods 1','AirPods 4 ANC','AirPods Pro 2','AirPods Max','Universal']){
+    await ui.show(name,'en');
+    families.add(ui.draw());
+    assert.match(ui.canvas['aria-label'],new RegExp(name));
+  }
+  assert.equal(families.size,5);
   const reopened=preview(load,store);
   await reopened.show('WH-1000XM3','ru');
   assert.equal(reopened.swatches.children.at(-1)['aria-pressed'],'true');

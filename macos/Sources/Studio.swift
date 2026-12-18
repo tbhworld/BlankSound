@@ -1,6 +1,7 @@
 import AudioToolbox
 import SwiftUI
 import AppKit
+import CryptoKit
 import UniformTypeIdentifiers
 import Observation
 
@@ -161,6 +162,31 @@ final class DSP: AudioProcessor, @unchecked Sendable {
             routes=v.filter{$0.value.valid}
         }
     }
+    // Retain the original Sony banks. Other outputs keep independent A/B
+    // mixes, keyed by a local digest so Bluetooth addresses are not stored.
+    private var profileKey = "engine5."
+    private var sonyBanks:([Mix],Int)?
+    func selectOutput(_ uid:String?) {
+        let next = uid.map { "engine5.output." + SHA256.hash(data:Data($0.utf8)).map { String(format:"%02x",$0) }.joined() + "." } ?? "engine5."
+        guard next != profileKey else { return }
+        if profileKey == "engine5." { sonyBanks = (memory,bank) }
+        profileKey = next
+        routeKey = nil
+        if uid == nil, let saved = sonyBanks {
+            (memory,bank) = saved
+        } else if let data = prefs.data(forKey:next+"banks"),
+                  let mixes = try? JSONDecoder().decode([Mix].self,from:data),
+                  mixes.count == 2, mixes.allSatisfy(\.valid) {
+            memory = mixes
+            bank = prefs.integer(forKey:next+"bank") == 1 ? 1:0
+        } else {
+            memory = [SoundMode.catalog[0].mix, Mix.flat]
+            bank = 0
+        }
+        if page == 4 { page = 0 }
+        bandSelection = 0
+        update(save:false)
+    }
     static func valid(_ g:[Int])->Bool { g.count == 10 && g.allSatisfy{ (-12...12).contains($0) } }
     func level(_ index:Int)->Double { active ? processor.level(index):0 }
     func change(_ index:Int,_ value:Int) {
@@ -181,14 +207,14 @@ final class DSP: AudioProcessor, @unchecked Sendable {
         guard active && !pending else{return}
         original.toggle(); processor.original(original)
     }
-    private func update() {
+    private func update(save:Bool = true) {
         test=nil;preview=nil
         if original { original = false; processor.original(false) }
         processor.set(mix)
         info = ""
-        guard !disabledForTesting else {return}
-        prefs.set(try? JSONEncoder().encode(memory),forKey:"engine5.banks")
-        prefs.set(bank,forKey:"engine5.bank")
+        guard save, !disabledForTesting else {return}
+        prefs.set(try? JSONEncoder().encode(memory),forKey:profileKey+"banks")
+        prefs.set(bank,forKey:profileKey+"bank")
     }
     func choose(_ index:Int) { guard memory.indices.contains(index) else {return};routeKey=nil;bank=index;update() }
     func save() {
@@ -269,9 +295,10 @@ final class DSP: AudioProcessor, @unchecked Sendable {
         if hasVolume != available {hasVolume=available}
         processor.volume(available ? v:-1)
     }
-    func start(for headset:Headset) {
+    func start(for headset:Headset, endpoint:String? = nil) {
         guard !active,!pending,!disabledForTesting else { return }
-        guard let out = try? AudioDevices.defaultOutput(),Headset.parse(out.name) == headset else {
+        guard let out = try? AudioDevices.defaultOutput(),
+              (headset.isSony ? Headset.parse(out.name) == headset : out.uid == endpoint) else {
             info = bsText("В настройках звука Mac выберите выход «\(headset.rawValue)».","In Mac Sound settings, select “\(headset.rawValue)” as the output."); return
         }
         guard out.sampleRate >= 40000 else { info = bsText("Для студии нужен стереовыход. Закройте приложение, использующее микрофон наушников."); return }

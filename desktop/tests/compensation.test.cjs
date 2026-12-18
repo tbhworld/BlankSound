@@ -30,7 +30,8 @@ async function openStudio(os,localStorage){
   const click=action=>handlers.click({target:{closest:()=>({dataset:{action}})}});
   const toggle=checked=>handlers.change({target:{dataset:{check:'sync'},checked}});
   const report=()=>handlers.state({sony:{status:'online',model:5,bands:[0,0,4,0,0,0],preset:17}});
-  return {click,toggle,report,mixes};
+  const model=value=>handlers.change({target:{dataset:{select:'model'},value}});
+  return {click,toggle,report,mixes,model,devices:handlers.state};
 }
 for(const os of ['win32','linux']){
   test(os+': only an explicit opt-in enables Sony compensation',async()=>{
@@ -62,3 +63,34 @@ for(const os of ['win32','linux']){
     }
   });
 }
+
+test('AirPods detection, separate banks, manual choice and no inherited Sony compensation',async()=>{
+  const store={removeItem(key){delete this[key];}};
+  const ui=await openStudio('linux',store);
+  ui.click('preset 3');
+  ui.toggle(true);
+  const output=name=>ui.devices({devices:[{type:'out',id:0,default:true,name}]});
+  const current=()=>JSON.parse(store.studio);
+  output('AirPods 4 ANC');
+  assert.equal(current().model,11);
+  assert.equal(ui.mixes.at(-1),'set 14 0');
+  ui.click('preset 8');
+  output('WH-1000XM5');
+  assert.equal(current().model,5);
+  assert.equal(current().banks[0].index,3);
+  assert.equal(ui.mixes.at(-1),'set 14 1');
+  output('AirPods');
+  assert.equal(current().model,18);
+  ui.model(11);
+  assert.equal(current().banks[0].index,8);
+  output('Unknown USB DAC');
+  assert.equal(current().model,19);
+  output('AirPods');
+  assert.equal(current().model,11);
+  for(let model=7;model<=19;model++){
+    const lines=commands({mix:catalog[0].mix,model,ears:Array(6).fill(0),sync:true},[1,2,3,4,5,6]);
+    assert.ok(lines.startsWith('model '+(model<=14?model:0)+'\n'));
+    assert.ok(lines.includes('set 14 0\n'));
+    assert.ok(lines.includes('sony 0 0 0'));
+  }
+});

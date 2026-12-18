@@ -56,12 +56,12 @@ struct FloatingCard:View {
                 Product(model:m.headset,finishID:m.finishID,animate:true).frame(width:compact ? 82:108,height:compact ? 82:108)
                 VStack(alignment:.leading,spacing:6) {
                     Text(label.isEmpty ? bsText(m.status.rawValue) : label).font(.system(size:12,weight:.medium)).foregroundStyle(Color.porcelainAccent)
-                    Text(m.headset.rawValue).font(.system(size:18,weight:.semibold))
+                    Text(m.title).lineLimit(1).font(.system(size:18,weight:.semibold))
                     HStack(spacing:6) {
                         Image(systemName:m.chargeSymbol); Text(m.batteryText)
                         if m.ready, m.state.battery != nil { Text("·"); Text(m.batteryEstimate.text) }
                     }.font(.system(size:12)).foregroundStyle(Color.muted).lineLimit(1).minimumScaleFactor(0.82)
-                    if !compact,let mode = m.state.noise?.mode { Text(bsText(mode.rawValue)).font(.system(size:12)) }
+                    if !compact,let mode = m.modeTitle { Text(mode).font(.system(size:12)) }
                 }
                 Spacer(minLength:0)
                 if compact {
@@ -70,11 +70,20 @@ struct FloatingCard:View {
             }
             if compact {
                 HStack(spacing:7) {
-                    ForEach(Listening.allCases,id:\.self) { mode in
-                        Button { m.mode(mode) } label: { Image(systemName:mode.icon).frame(width:42).font(.system(size:15)) }
-                            .buttonStyle(KeyStyle(accent:m.state.noise?.mode == mode,small:true))
-                            .disabled(!m.supports(mode)).help(bsText(mode.rawValue))
-                    }
+                    if !m.headset.isSony {
+                        ForEach(m.podModes,id:\.self) { mode in
+                            Button { m.setPodMode(mode) } label: { Image(systemName:mode.symbol).frame(width:30) }
+                                .buttonStyle(KeyStyle(accent:m.controls?.mode == mode,small:true))
+                                .disabled(m.controls?.writable != true).help(mode.name)
+                        }
+                        if m.podModes.isEmpty { Button(bsText("Студия")) { m.tab = 1; show() }.buttonStyle(KeyStyle(small:true)) }
+                    } else {
+                        ForEach(Listening.allCases,id:\.self) { mode in
+                            Button { m.mode(mode) } label: { Image(systemName:mode.icon).frame(width:42).font(.system(size:15)) }
+                                .buttonStyle(KeyStyle(accent:m.state.noise?.mode == mode,small:true))
+                                .disabled(!m.supports(mode)).help(bsText(mode.rawValue))
+                        }
+                }
                 }
             }
         }.padding(.horizontal,13).padding(.vertical,10)
@@ -194,7 +203,7 @@ struct SettingsPane:View {
                     Text(bsText("Команды macOS")).font(.system(size:13,weight:.medium))
                     Spacer()
                     Menu(bsText("Скопировать URL")) {
-                        ForEach(Listening.allCases.indices,id:\.self) { i in
+                            ForEach(Listening.allCases.indices,id:\.self) { i in
                             Button(bsText(Listening.allCases[i].rawValue)) {
                                 NSPasteboard.general.clearContents()
                                 NSPasteboard.general.setString("blanksound://"+["anc","ambient","off"][i],forType:.string)
