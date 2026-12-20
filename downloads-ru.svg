@@ -1,16 +1,16 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="130" viewBox="0 0 1200 130" role="img">
-<title>BlankSound · Загрузки 144, macOS 50, Windows 49, Linux 45, Звёзды 3, Форки 0</title>
+<title>BlankSound · Загрузки 154, macOS 53, Windows 52, Linux 49, Звёзды 3, Форки 0</title>
 <rect width="1200" height="130" rx="22" fill="#f1f5fd"/>
 <rect width="200" height="130" rx="22" fill="#e1ebff"/>
 <path d="M400 28v74m200-74v74m200-74v74m200-74v74" stroke="#d4deef" stroke-width="2"/>
 <g font-family="Helvetica Neue,Arial,sans-serif" text-anchor="middle">
-<text x="100" y="60" font-size="44" font-weight="700" fill="#194edc">144</text>
+<text x="100" y="60" font-size="44" font-weight="700" fill="#194edc">154</text>
 <text x="100" y="99" font-size="24" font-weight="500" fill="#435574">Загрузки</text>
-<text x="300" y="60" font-size="44" font-weight="700" fill="#152039">50</text>
+<text x="300" y="60" font-size="44" font-weight="700" fill="#152039">53</text>
 <text x="300" y="99" font-size="24" font-weight="500" fill="#435574">macOS</text>
-<text x="500" y="60" font-size="44" font-weight="700" fill="#152039">49</text>
+<text x="500" y="60" font-size="44" font-weight="700" fill="#152039">52</text>
 <text x="500" y="99" font-size="24" font-weight="500" fill="#435574">Windows</text>
-<text x="700" y="60" font-size="44" font-weight="700" fill="#152039">45</text>
+<text x="700" y="60" font-size="44" font-weight="700" fill="#152039">49</text>
 <text x="700" y="99" font-size="24" font-weight="500" fill="#435574">Linux</text>
 <text x="900" y="60" font-size="44" font-weight="700" fill="#152039">3</text>
 <text x="900" y="99" font-size="24" font-weight="500" fill="#435574">Звёзды</text>
